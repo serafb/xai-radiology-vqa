@@ -1,0 +1,21 @@
+# Core numerico e statistico
+numpy>=1.26.0
+pandas>=2.1.0
+scipy>=1.11.0
+scikit-image>=0.22.0
+pillow>=10.0.0
+matplotlib>=3.8.0
+requests>=2.31.0
+tqdm>=4.66.0
+
+# Modello MedGemma-4b-it (necessario solo per eseguire i metodi XAI con GPU)
+torch>=2.2.0
+transformers>=4.50.0
+accelerate>=0.30.0
+huggingface-hub>=0.24.0
+
+# Librerie XAI (necessarie per i rispettivi metodi)
+lime>=0.2.0.1
+shap>=0.45.0
+alibi>=0.9.6
+spacy>=3.7.0
