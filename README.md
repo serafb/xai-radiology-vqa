@@ -275,7 +275,7 @@ output_pkl/
 ├── 03-MMCE/
 ├── 04-SHAP/
 ├── 05-MultiSHAP/
-├── 06-MM-SHAP/
+├── 06-MMSHAP/
 ├── 07-RISE/
 └── 08-DIME/
 ```
@@ -326,3 +326,17 @@ Le metriche principali comprendono:
 | **IoU** | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
 | **Coverage** | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
 
+Poiché le maschere native dei metodi coprono aree differenti, il confronto diretto tra i metodi dotati di score visuale continuo viene inoltre effettuato **a parità di area selezionata (`top-10%` dei pixel)** e rapportato al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
+
+### Confronti statistici e analisi multimodale
+
+- **Confronto tra metodi (`top-10%`):** test appaiato dei ranghi con segno di Wilcoxon con correlazione rango-biseriale e correzione sequenziale di Holm.
+- **Analisi per correttezza della risposta:** confronto tra predizioni corrette ed errate mediante test U di Mann--Whitney ($\delta$ di Cliff), test esatto di Fisher per le proporzioni e correzione di Holm.
+- **Accordo tra attribuzioni testuali:** normalizzazione per istanza e correlazione di rango di Spearman ($\bar{\rho}$) sui token comuni.
+- **Analisi multimodale e tempi:** aggregazione delle grandezze native (quote MM-SHAP, ablazioni LIME/SHAP, controfattuali MMCE, ablazione RISE, interazioni MultiSHAP/DIME) e distribuzione dei tempi di esecuzione per istanza.
+
+---
+
+## Licenza
+
+Questo progetto è distribuito con licenza **MIT** — vedi il file [LICENSE](LICENSE) per i dettagli.
