@@ -1,6 +1,10 @@
-# Valutazione di Metodi XAI Multimodali su MedGemma-4b-it (RadiologyMC)
+# Valutazione Comparativa di Metodi XAI Multimodali per il Visual Question Answering in ambito Radiologico
 
-Framework modulare in Python per l'esecuzione, la visualizzazione e il confronto quantitativo di **8 metodi di Explainable Artificial Intelligence (XAI)** applicati al modello Vision-Language **MedGemma-4b-it** nel task di *Visual Question Answering* (VQA) radiologico sul dataset **RadiologyMC**.
+> **Repository per il lavoro di Tesi di Laurea Magistrale**  
+> Università degli Studi di Napoli Federico II — Scuola Politecnica e delle Scienze di Base  
+> Corso di Laurea Magistrale in Ingegneria Informatica
+
+Framework modulare in Python sviluppato per la valutazione sperimentale e il confronto quantitativo di **8 metodi di *Explainable Artificial Intelligence* (XAI)** applicati al modello Vision-Language **MedGemma-4b-it** nel task di *Visual Question Answering* (VQA) in ambito radiologico (dataset **RadiologyMC**).
 
 ## Metodi XAI inclusi
 
@@ -22,6 +26,7 @@ xai-radiology-vqa/
 ├── 01_run_xai.py                  # [Fase 1] CLI per eseguire 1 o tutti gli 8 metodi XAI (GPU/HPC)
 ├── 02_run_analisi.py              # [Fase 2] CLI per generare tabelle e figure di confronto (CPU)
 ├── requirements.txt               # Dipendenze Python
+├── LICENSE                        # Licenza MIT
 ├── src/                           # Moduli della pipeline (ordine logico 1 → 4)
 │   ├── dataset.py                 # 1. Caricamento annotazioni RadiologyMC, immagini e maschere GT
 │   ├── modello.py                 # 2. Wrapper MedGemma-4b-it e calcolo probabilità sulle opzioni
@@ -73,9 +78,9 @@ python 01_run_xai.py --metodo DIME --sample-index 3 --output-dir ./output_pkl
 python 01_run_xai.py --metodo tutti --start 0 --end 77 --output-dir ./output_pkl --skip-existing
 ```
 
-Gli output vengono salvati in `./output_pkl/` nelle sottocartelle `01-LIME/` ... `08-DIME/` (un file `.pkl` per istanza e il relativo CSV dei tempi di esecuzione).
+Gli output vengono salvati in `./output_pkl/` nelle sottocartelle `01-LIME/` ... `08-DIME/` (un file `.pkl` per istanza e il relativo CSV dei tempi di esecuzione). Per eseguire e visualizzare una singola istanza in modo interattivo (anche su Google Colab) sono disponibili `notebooks/01_LIME.ipynb` ... `08_DIME.ipynb`.
 
-## 2. Analisi quantitativa e generazione figure
+## 2. Analisi quantitativa e generazione figure (CPU)
 
 Una volta prodotti i file `.pkl`, l'intera pipeline di valutazione e visualizzazione può essere eseguita su CPU:
 
@@ -83,10 +88,10 @@ Una volta prodotti i file `.pkl`, l'intera pipeline di valutazione e visualizzaz
 python 02_run_analisi.py --cartella-pkl ./output_pkl --output-dir ./risultati --istanza-esempio 3
 ```
 
-Oppure in modo interattivo aprendo il notebook `notebooks/Analisi_e_confronto.ipynb` (mentre per eseguire un singolo metodo passo-passo sono disponibili `notebooks/01_LIME.ipynb` ... `08_DIME.ipynb`).
+Oppure in modo interattivo aprendo `notebooks/Analisi_e_confronto.ipynb`.
 
 ### Output prodotti da `02_run_analisi.py`
-- **`tabelle/`**:
+- **`tabelle/`** (CSV):
   - Composizione del campione sperimentale (filtro area GT $\le 50\%$) e accuratezza di MedGemma con IC di Wilson al 95%;
   - Coerenza visuale con la GT (metriche native `Precision`, `Recall`, `IoU`, `Coverage`, $\mathrm{IoU}_{\mathrm{caso}}$ e confronto normalizzato a parità di area `top-10%` con test di Wilcoxon appaiato e correzione di Holm);
   - Analisi per correttezza della risposta (test U di Mann--Whitney, $\delta$ di Cliff, test di Fisher e correzione di Holm);
