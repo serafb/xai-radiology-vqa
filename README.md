@@ -70,8 +70,6 @@ Per le analisi comparative delle spiegazioni visuali sono state escluse 14 istan
 
 Il campione finale utilizzato per la valutazione comprende pertanto **64 istanze**.
 
-> **Nota:** la disponibilità pubblica delle immagini e delle annotazioni dipende dalle relative condizioni di utilizzo e distribuzione. Verificare tali condizioni prima di pubblicare il dataset nel repository.
-
 ---
 
 ## Metodi XAI implementati
