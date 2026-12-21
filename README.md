@@ -70,6 +70,8 @@ Per le analisi comparative delle spiegazioni visuali sono state escluse 14 istan
 
 Il campione finale utilizzato per la valutazione comprende pertanto **64 istanze**.
 
+**Repository dataset:** [serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)
+
 ---
 
 ## Metodi XAI implementati
