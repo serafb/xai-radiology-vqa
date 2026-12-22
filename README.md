@@ -104,29 +104,30 @@ The project is organized into two main phases to separate the computational work
 ```mermaid
 flowchart TD
     subgraph Input["Data & Model"]
-        D[(RadiologyMC Dataset<br/>78 instances + GT)]
-        M[MedGemma-4b-it Model<br/>VQA Wrapper]
+        D[("RadiologyMC Dataset<br/>(dataset.py)")]
+        M["MedGemma-4b-it<br/>(modello.py)"]
     end
 
     subgraph Phase1["Phase 1: Explanation Generation (GPU / HPC)"]
-        CLI1[01_run_xai.py]
-        XAI["8 XAI Methods<br/>(LIME, Anchors, MMCE, SHAP,<br/>MultiSHAP, MM-SHAP, RISE, DIME)"]
+        CLI1["01_run_xai.py"]
+        XAI["8 XAI Methods (src/metodi/)<br/>LIME, Anchors, MMCE, SHAP,<br/>MultiSHAP, MM-SHAP, RISE, DIME"]
     end
 
     subgraph Storage["Intermediate Outputs"]
-        PKL[(Serialized .pkl files<br/>Explanations + Timings)]
+        PKL[("Serialized Outputs<br/>Explanations & GT (.pkl) + Timings (.csv)")]
     end
 
     subgraph Phase2["Phase 2: Analysis & Evaluation (CPU)"]
-        CLI2[02_run_analisi.py]
-        EXT[Extraction & Filtering<br/>64 instances GT < 50%]
-        MET[Metrics & Statistical Tests<br/>IoU, Precision, Recall, Wilcoxon, Mann-Whitney]
-        VIS[Visualization & Comparison]
+        CLI2["02_run_analisi.py"]
+        EXT["Extraction & Filtering<br/>(estrazione.py)"]
+        CONF["Metrics & Comparison<br/>(confronto.py, metriche.py)"]
+        VIS["Instance Visualization<br/>(visualizza_istanza.py)"]
     end
 
     subgraph Output["Final Results"]
-        TAB[Comparative Tables]
-        FIG[Qualitative Figures & Charts]
+        TAB["Comparative Tables (.csv)"]
+        CHART["Comparison Charts (.png, .pdf)"]
+        FIG["Qualitative Figures (.png, .pdf)"]
     end
 
     D --> CLI1
@@ -134,11 +135,11 @@ flowchart TD
     CLI1 --> XAI
     XAI --> PKL
     PKL --> CLI2
-    D -. GT Annotations .-> EXT
     CLI2 --> EXT
-    EXT --> MET
-    MET --> VIS
-    VIS --> TAB
+    EXT --> CONF
+    CLI2 --> VIS
+    CONF --> TAB
+    CONF --> CHART
     VIS --> FIG
 ```
 
@@ -349,11 +350,16 @@ python 02_run_analisi.py \
 
 The `--istanza-esempio` parameter identifies the instance used to generate qualitative visualizations of the XAI methods.
 
-The same phase can be executed interactively via:
+---
 
-```text
-notebooks/Analisi_e_confronto.ipynb
-```
+### 3. Interactive Notebooks
+
+The `notebooks/` directory contains Jupyter notebooks originally created for **framework development, prototyping, and rapid testing**:
+
+* `01_LIME.ipynb` – `08_DIME.ipynb`: standalone notebooks dedicated to each of the eight XAI methods, useful as interactive examples to inspect the implementation, test a single method on individual instances, and visualize intermediate outputs.
+* `Analisi_e_confronto.ipynb`: interactive version of the quantitative evaluation and comparison pipeline.
+
+For full, reproducible batch runs across the entire dataset (e.g., on GPU/HPC environments), the CLI scripts `01_run_xai.py` and `02_run_analisi.py` remain the recommended entry points.
 
 ---
 
