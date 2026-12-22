@@ -142,9 +142,9 @@ flowchart TD
     end
 
     subgraph Output["Risultati Finali"]
-        TAB["Tabelle Comparative (.csv)"]
-        CHART["Grafici di Confronto (.png, .pdf)"]
-        FIG["Figure Qualitative (.png, .pdf)"]
+        TAB[/"Tabelle Comparative<br/>(.csv)"/]
+        CHART[/"Grafici di Confronto<br/>(.png, .pdf)"/]
+        FIG[/"Figure Qualitative<br/>(.png, .pdf)"/]
     end
 
     D --> CLI1
