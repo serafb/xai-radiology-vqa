@@ -21,6 +21,7 @@ class MedGemmaVQA:
         model_id: str = MODEL_ID_DEFAULT,
         cache_dir: str | None = None,
         hf_token: str | None = None,
+        torch_dtype: torch.dtype | str = torch.bfloat16,
     ):
         self.model_id = model_id
         self.cache_dir = cache_dir or os.environ.get("HF_HOME", "./hf_cache")
@@ -39,7 +40,7 @@ class MedGemmaVQA:
         self.model = AutoModelForImageTextToText.from_pretrained(
             model_id,
             cache_dir=self.cache_dir,
-            torch_dtype="auto",
+            torch_dtype=torch_dtype,
             device_map="auto",
         )
         self.model.eval()
