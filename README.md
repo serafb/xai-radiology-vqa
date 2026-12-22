@@ -78,20 +78,27 @@ The final sample used for evaluation therefore comprises **64 instances**.
 
 ## Implemented XAI Methods
 
-The framework includes eight XAI methods, characterized by different explanation principles.
+The framework integrates eight XAI methods characterized by different explanation principles, all connected to **MedGemma-4b-it** through a unified probabilistic VQA inference interface.
 
-| \# | Method | Approach | Main Outputs |
-| --- | --- | --- | --- |
-| 1 | **LIME** | Perturbative local explanation | SLIC superpixels, textual attributions, and ablation analysis |
-| 2 | **Anchors** | Locally sufficient rules | Visual anchors and textual rules |
-| 3 | **MMCE** | Counterfactual explanation | Progressive perturbation of superpixels and words, analysis of prediction changes |
-| 4 | **SHAP** | Shapley value-based attribution | Visual and textual attributions, ablation analysis |
-| 5 | **MultiSHAP** | Cross-modal interaction analysis | Interaction matrix between visual patches and question terms |
-| 6 | **MM-SHAP** | Multimodal attribution | Visual and textual attributions, relative importance of modalities |
-| 7 | **RISE** | Perturbative visual saliency | Saliency map, Deletion/Insertion curves, and ablation of relevant regions |
-| 8 | **DIME** | Multimodal decomposition | Unimodal contributions (UC) and multimodal interactions (MI) |
+| \# | Method | Approach | Reference | Implementation | Main Outputs |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **LIME** | Perturbative local explanation | [marcotcr/lime](https://github.com/marcotcr/lime) | Integration & extension | SLIC superpixels, textual attributions, and multimodal ablation |
+| 2 | **Anchors** | Locally sufficient rules | [SeldonIO/alibi](https://github.com/SeldonIO/alibi) | Integration & extension | Visual anchors, textual rules, and anchor-removal stability analysis |
+| 3 | **MMCE** | Counterfactual explanation | Wachter et al. (2017) | Original development | Greedy progressive perturbation of superpixels and words, prediction flip analysis |
+| 4 | **SHAP** | Shapley value-based attribution | [shap/shap](https://github.com/shap/shap) | Integration & extension | Visual and textual attributions, multimodal ablation |
+| 5 | **MultiSHAP** | Cross-modal interaction analysis | [WGLab/MultiSHAP](https://github.com/WGLab/MultiSHAP) | Reimplementation | Patch–word interaction matrix ($I_{\mathrm{CCS}}$) via Monte Carlo sampling |
+| 6 | **MM-SHAP** | Multimodal attribution | [jornjan/mmshap-XAI2024](https://github.com/jornjan/mmshap-XAI2024) | Integration | Visual and textual attributions, relative modality importance ($V\text{-SHAP}$ / $T\text{-SHAP}$) |
+| 7 | **RISE** | Perturbative visual saliency | [eclique/RISE](https://github.com/eclique/RISE) | Reimplementation | Saliency map, Deletion/Insertion curves (AUC), and top-10% ablation |
+| 8 | **DIME** | Multimodal decomposition | [pliang279/MultimodalExplanation](https://github.com/pliang279/MultimodalExplanation) | Reimplementation | Unimodal contributions (UC) and multimodal interactions (MI) |
 
-The methods are applied according to their respective implementation procedures and produce outputs that are subsequently processed by the evaluation pipeline.
+### Adaptations and Multimodal Extensions
+
+Since existing XAI libraries and reference implementations are not directly compatible with MedGemma-4b-it in a multiple-choice radiological VQA setting, each method was adapted or developed according to four levels of intervention:
+
+* **Integration & extension (`LIME`, `Anchors`, `SHAP`):** existing libraries (`lime`, `alibi`, `shap`) were wrapped with custom visual (SLIC superpixels) and textual prediction interfaces for MedGemma, and **extended with custom multimodal ablation/stability analyses** that measure how removing the top visual and textual evidences (individually and jointly) affects the predicted option probability.
+* **Integration (`MM-SHAP`):** combines custom visual and textual `KernelExplainer` adapters for MedGemma with the modality-importance aggregation logic from `mmshap-XAI2024`.
+* **Reimplementation from scratch (`MultiSHAP`, `RISE`, `DIME`):** reimplemented directly in Python as model-agnostic procedures tailored to MedGemma's probabilistic VQA output (`MultiSHAP` via Monte Carlo coalition sampling with LRU caching; `RISE` with random bilinear masks plus Deletion/Insertion curves and top-10% pixel ablation; `DIME` via global cross-instance matrix disentanglement into UC and MI).
+* **Original development (`MMCE` — *Minimal Multimodal Counterfactual Explanations*):** designed and implemented from scratch in Python following counterfactual principles, combining leave-one-out feature screening with a greedy cumulative masking search over SLIC superpixels and question words to flip the model's prediction toward the second most probable class.
 
 Explanations are not necessarily directly comparable in terms of attribution magnitude. For this reason, the framework provides specific analysis procedures for the different types of outputs.
 

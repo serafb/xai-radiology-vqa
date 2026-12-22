@@ -78,20 +78,27 @@ Il campione finale utilizzato per la valutazione comprende pertanto **64 istanze
 
 ## Metodi XAI implementati
 
-Il framework comprende otto metodi XAI, caratterizzati da differenti principi di spiegazione.
+Il framework integra otto metodi XAI caratterizzati da differenti principi di spiegazione, tutti collegati a **MedGemma-4b-it** attraverso un'interfaccia unificata di inferenza probabilistica VQA.
 
-| \# | Metodo | Approccio | Output principali |
-| --- | --- | --- | --- |
-| 1 | **LIME** | Spiegazione locale perturbativa | Superpixel SLIC, attribuzioni testuali e analisi di ablazione |
-| 2 | **Anchors** | Regole locali sufficienti | Ancore visuali e regole testuali |
-| 3 | **MMCE** | Spiegazione controfattuale | Perturbazione progressiva di superpixel e parole, analisi delle variazioni della predizione |
-| 4 | **SHAP** | Attribuzione basata sui valori di Shapley | Attribuzioni visuali e testuali, analisi di ablazione |
-| 5 | **MultiSHAP** | Analisi delle interazioni cross-modali | Matrice di interazione tra patch visuali e termini della domanda |
-| 6 | **MM-SHAP** | Attribuzione multimodale | Attribuzioni visuali e testuali, importanza relativa delle modalità |
-| 7 | **RISE** | Salienza visuale perturbativa | Mappa di salienza, curve Deletion/Insertion e ablazione delle regioni rilevanti |
-| 8 | **DIME** | Decomposizione multimodale | Contributi unimodali (UC) e interazioni multimodali (MI) |
+| \# | Metodo | Approccio | Riferimento | Implementazione | Output principali |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **LIME** | Spiegazione locale perturbativa | [marcotcr/lime](https://github.com/marcotcr/lime) | Integrazione ed estensione | Superpixel SLIC, attribuzioni testuali e ablazione multimodale |
+| 2 | **Anchors** | Regole locali sufficienti | [SeldonIO/alibi](https://github.com/SeldonIO/alibi) | Integrazione ed estensione | Ancore visuali, regole testuali e analisi di stabilità alla rimozione |
+| 3 | **MMCE** | Spiegazione controfattuale | Wachter et al. (2017) | Sviluppo originale | Perturbazione greedy di superpixel e parole, analisi del flip della predizione |
+| 4 | **SHAP** | Attribuzione basata sui valori di Shapley | [shap/shap](https://github.com/shap/shap) | Integrazione ed estensione | Attribuzioni visuali e testuali, ablazione multimodale |
+| 5 | **MultiSHAP** | Analisi delle interazioni cross-modali | [WGLab/MultiSHAP](https://github.com/WGLab/MultiSHAP) | Reimplementazione | Matrice di interazione patch–parola ($I_{\mathrm{CCS}}$) via campionamento Monte Carlo |
+| 6 | **MM-SHAP** | Attribuzione multimodale | [jornjan/mmshap-XAI2024](https://github.com/jornjan/mmshap-XAI2024) | Integrazione | Attribuzioni visuali e testuali, importanza relativa delle modalità ($V\text{-SHAP}$ / $T\text{-SHAP}$) |
+| 7 | **RISE** | Salienza visuale perturbativa | [eclique/RISE](https://github.com/eclique/RISE) | Reimplementazione | Mappa di salienza, curve Deletion/Insertion (AUC) e ablazione top-10% |
+| 8 | **DIME** | Decomposizione multimodale | [pliang279/MultimodalExplanation](https://github.com/pliang279/MultimodalExplanation) | Reimplementazione | Contributi unimodali (UC) e interazioni multimodali (MI) |
 
-I metodi vengono applicati secondo le rispettive procedure implementative e producono output successivamente elaborati dalla pipeline di valutazione.
+### Adattamenti ed estensioni multimodali
+
+Poiché le librerie e le implementazioni di riferimento non risultano direttamente compatibili con MedGemma-4b-it nel task di VQA radiologico a risposta multipla, ciascun metodo è stato integrato o sviluppato secondo quattro modalità di intervento:
+
+* **Integrazione ed estensione (`LIME`, `Anchors`, `SHAP`):** le librerie esistenti (`lime`, `alibi`, `shap`) sono state collegate a MedGemma tramite adattatori dedicati per la componente visuale (superpixel SLIC) e testuale, ed **estese con procedure aggiuntive di analisi multimodale** (ablazione e test di stabilità) che misurano la variazione della probabilità predetta alla rimozione individuale e congiunta delle principali evidenze visuali e testuali.
+* **Integrazione (`MM-SHAP`):** combina adattatori `KernelExplainer` visuali e testuali sviluppati per MedGemma con la logica di aggregazione dell'importanza delle modalità del repository `mmshap-XAI2024`.
+* **Reimplementazione da zero (`MultiSHAP`, `RISE`, `DIME`):** reimplementati direttamente in Python come procedure *model-agnostic* compatibili con l'inferenza probabilistica di MedGemma (`MultiSHAP` tramite campionamento Monte Carlo delle coalizioni con cache LRU; `RISE` con maschere bilineari casuali, curve Deletion/Insertion e ablazione del top-10% dei pixel; `DIME` tramite matrice globale cross-istanza per il disentanglement in UC e MI).
+* **Sviluppo originale (`MMCE` — *Minimal Multimodal Counterfactual Explanations*):** progettato e implementato da zero in Python ispirandosi ai principi controfattuali, combinando uno screening *leave-one-out* delle singole feature con una ricerca greedy di mascheramento cumulativo su superpixel SLIC e parole della domanda per indurre il cambiamento della predizione verso la seconda classe più probabile.
 
 Le spiegazioni non sono necessariamente direttamente confrontabili in termini di magnitudine delle attribuzioni. Per questo motivo, il framework prevede procedure di analisi specifiche per le diverse tipologie di output.
 
