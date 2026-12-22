@@ -1,147 +1,191 @@
-# Explainable AI per il Visual Question Answering Radiologico
+# Explainable AI for Radiological Visual Question Answering
 
-### Implementazione e valutazione comparativa di metodi XAI per modelli Vision-Language
+> **English** | [Italiano](README.it.md)
 
-> **Progetto di Tesi di Laurea Magistrale in Ingegneria Informatica**  
-> Università degli Studi di Napoli Federico II  
-> Scuola Politecnica e delle Scienze di Base
+### Implementation and Comparative Evaluation of XAI Methods for Vision-Language Models
 
-Framework modulare sviluppato in **Python** per l'applicazione e la valutazione comparativa di **otto metodi di Explainable Artificial Intelligence (XAI)** sul modello Vision-Language **MedGemma-4b-it**, nell'ambito del *Visual Question Answering* (VQA) radiologico.
+> **Master's Thesis Project in Computer Engineering**\
+> University of Naples Federico II\
+> Polytechnic and Basic Sciences School
 
-Il progetto comprende la generazione di spiegazioni visuali, testuali e multimodali, la valutazione della loro coerenza con le regioni clinicamente rilevanti annotate nel dataset **RadiologyMC** e l'analisi quantitativa delle proprietà delle spiegazioni, anche in relazione alla correttezza delle risposte del modello.
+A modular framework developed in **Python** for the application and comparative evaluation of **eight Explainable Artificial Intelligence (XAI) methods** on the **MedGemma-4b-it** Vision-Language model, in the context of radiological *Visual Question Answering* (VQA).
 
-L'architettura separa la fase di generazione delle spiegazioni, che richiede risorse GPU, dalla successiva fase di analisi e confronto, eseguibile su CPU.
+The project includes the generation of visual, textual, and multimodal explanations, the evaluation of their consistency with clinically relevant regions annotated in the **RadiologyMC** dataset, and the quantitative analysis of explanation properties, including their relationship with the correctness of the model's answers.
 
----
-
-## Obiettivi del progetto
-
-Il framework è stato sviluppato per analizzare e confrontare il comportamento di differenti approcci XAI applicati a un modello multimodale in ambito radiologico.
-
-La valutazione sperimentale considera diverse prospettive complementari:
-
-- **Coerenza spaziale con la Ground Truth:** confronto tra le regioni evidenziate dai metodi XAI e le annotazioni cliniche di riferimento mediante Precision, Recall, Intersection over Union (IoU) e Coverage.
-- **Correttezza della risposta:** analisi delle proprietà delle spiegazioni distinguendo le predizioni corrette da quelle errate.
-- **Confronto tra spiegazioni visuali:** valutazione della sovrapposizione spaziale tra le regioni individuate da metodi differenti.
-- **Accordo tra attribuzioni testuali:** confronto degli ordinamenti di importanza attribuiti ai termini delle domande.
-- **Analisi multimodale:** studio dei contributi delle componenti visuale e testuale e delle relative interazioni.
-- **Sensibilità alle perturbazioni:** analisi delle variazioni delle predizioni in seguito alla modifica o rimozione di specifiche componenti dell'input.
-- **Costo computazionale:** analisi dei tempi osservati durante la generazione delle spiegazioni.
-
-Poiché i metodi considerati producono spiegazioni con strutture e significati differenti, il confronto viene effettuato sulle proprietà effettivamente comuni e confrontabili, preservando le caratteristiche specifiche di ciascun approccio.
+The architecture separates the explanation generation phase, which requires GPU resources, from the subsequent analysis and comparison phase, which can be executed on CPU.
 
 ---
 
-## Modello e dataset
+## Project Objectives
 
-### Modello Vision-Language
+The framework was developed to analyze and compare the behavior of different XAI approaches applied to a multimodal model in the radiological domain.
 
-Gli esperimenti utilizzano **MedGemma-4b-it**, un modello multimodale della famiglia MedGemma sviluppata da Google e specializzata nell'elaborazione di contenuti medici.
+The experimental evaluation considers several complementary perspectives:
 
-Il modello viene impiegato nel task di *Visual Question Answering* radiologico, ricevendo in input un'immagine e una domanda a risposta multipla.
+* **Spatial consistency with Ground Truth:** comparison between the regions highlighted by XAI methods and reference clinical annotations using Precision, Recall, Intersection over Union (IoU), and Coverage.
+* **Answer correctness:** analysis of explanation properties by distinguishing between correct and incorrect predictions.
+* **Comparison between visual explanations:** evaluation of the spatial overlap between regions identified by different methods.
+* **Agreement between textual attributions:** comparison of importance rankings assigned to question terms.
+* **Multimodal analysis:** study of the contributions of visual and textual components and their interactions.
+* **Sensitivity to perturbations:** analysis of prediction variations following the modification or removal of specific input components.
+* **Computational cost:** analysis of the execution times observed during explanation generation.
 
-Il framework comprende un wrapper dedicato alla gestione del modello e al calcolo delle probabilità associate alle opzioni di risposta.
-
-**Modello Hugging Face:** [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)
-
-### Dataset RadiologyMC
-
-La valutazione utilizza **RadiologyMC**, un dataset sperimentale costruito a partire da quesiti radiologici di *Radiology Masterclass*.
-
-Le istanze comprendono:
-
-- Immagini radiologiche.
-- Domande a risposta multipla.
-- Opzioni di risposta e risposta corretta.
-- Annotazioni spaziali delle regioni clinicamente rilevanti, utilizzate come Ground Truth (GT) per la valutazione delle spiegazioni visuali.
-
-Le annotazioni delle regioni di interesse sono state realizzate con il supporto di esperti di radiologia.
-
-Il dataset comprende quesiti appartenenti alle macro-aree:
-
-- Chest X-ray
-- Abdominal X-ray
-- CT Brain
-- Trauma X-ray
-
-Il campione sperimentale iniziale comprende **78 istanze annotate**, distribuite tra 11 categorie di quiz.
-
-Per le analisi comparative delle spiegazioni visuali sono state escluse 14 istanze caratterizzate da bounding box con un'area superiore al 50% della superficie dell'immagine.
-
-Il campione finale utilizzato per la valutazione comprende pertanto **64 istanze**.
-
-**Repository dataset:** [serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)
+Since the considered methods produce explanations with different structures and meanings, the comparison is carried out on genuinely common and comparable properties, preserving the specific characteristics of each approach.
 
 ---
 
-## Metodi XAI implementati
+## Model and Dataset
 
-Il framework comprende otto metodi XAI, caratterizzati da differenti principi di spiegazione.
+### Vision-Language Model
 
-| # | Metodo | Approccio | Output principali |
-|---|---|---|---|
-| 1 | **LIME** | Spiegazione locale perturbativa | Superpixel SLIC, attribuzioni testuali e analisi di ablazione |
-| 2 | **Anchors** | Regole locali sufficienti | Ancore visuali e regole testuali |
-| 3 | **MMCE** | Spiegazione controfattuale | Perturbazione progressiva di superpixel e parole, analisi delle variazioni della predizione |
-| 4 | **SHAP** | Attribuzione basata sui valori di Shapley | Attribuzioni visuali e testuali, analisi di ablazione |
-| 5 | **MultiSHAP** | Analisi delle interazioni cross-modali | Matrice di interazione tra patch visuali e termini della domanda |
-| 6 | **MM-SHAP** | Attribuzione multimodale | Attribuzioni visuali e testuali, importanza relativa delle modalità |
-| 7 | **RISE** | Salienza visuale perturbativa | Mappa di salienza, curve Deletion/Insertion e ablazione delle regioni rilevanti |
-| 8 | **DIME** | Decomposizione multimodale | Contributi unimodali (UC) e interazioni multimodali (MI) |
+The experiments use **MedGemma-4b-it**, a multimodal model from Google's MedGemma family specialized in processing medical content.
 
-I metodi vengono applicati secondo le rispettive procedure implementative e producono output successivamente elaborati dalla pipeline di valutazione.
+The model is employed in the radiological *Visual Question Answering* task, taking an image and a multiple-choice question as input.
 
-Le spiegazioni non sono necessariamente direttamente confrontabili in termini di magnitudine delle attribuzioni. Per questo motivo, il framework prevede procedure di analisi specifiche per le diverse tipologie di output.
+The framework includes a dedicated wrapper for managing the model and computing the probabilities associated with the answer options.
 
----
+**Hugging Face Model:** [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)
 
-## Architettura del framework
+### RadiologyMC Dataset
 
-Il progetto è organizzato in due fasi principali.
+The evaluation uses **RadiologyMC**, an experimental dataset built from radiological quizzes on *Radiology Masterclass*.
 
-### Fase 1 — Generazione delle spiegazioni XAI
+Instances include:
 
-La prima fase comprende:
+* Radiological images.
+* Multiple-choice questions.
+* Answer options and the correct answer.
+* Spatial annotations of clinically relevant regions, used as Ground Truth (GT) for evaluating visual explanations.
 
-1. Caricamento del dataset e delle annotazioni.
-2. Inizializzazione del modello MedGemma-4b-it.
-3. Esecuzione del metodo XAI selezionato.
-4. Generazione delle spiegazioni.
-5. Salvataggio degli output sperimentali.
+Annotations of the regions of interest were created with the support of radiology experts.
 
-Le elaborazioni possono essere eseguite su GPU, anche in ambienti HPC.
+The dataset includes questions belonging to the following macro-areas:
 
-### Fase 2 — Analisi e valutazione comparativa
+* Chest X-ray
+* Abdominal X-ray
+* CT Brain
+* Trauma X-ray
 
-La seconda fase elabora gli output prodotti dai metodi XAI per:
+The initial experimental sample comprises **78 annotated instances**, distributed across 11 quiz categories.
 
-1. Estrarre e uniformare le informazioni sperimentali.
-2. Applicare i criteri di selezione del campione.
-3. Calcolare le metriche di valutazione.
-4. Eseguire i confronti statistici.
-5. Generare tabelle e visualizzazioni.
-6. Produrre le figure qualitative relative alle singole istanze.
+For comparative analyses of visual explanations, 14 instances characterized by bounding boxes covering more than 50% of the image area were excluded.
 
-Questa fase è progettata per essere eseguita su CPU, utilizzando gli output precedentemente generati.
+The final sample used for evaluation therefore comprises **64 instances**.
+
+**Dataset Repository:** [serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)
 
 ---
 
-## Struttura del repository
+## Implemented XAI Methods
+
+The framework includes eight XAI methods, characterized by different explanation principles.
+
+| \# | Method | Approach | Main Outputs |
+| --- | --- | --- | --- |
+| 1 | **LIME** | Perturbative local explanation | SLIC superpixels, textual attributions, and ablation analysis |
+| 2 | **Anchors** | Locally sufficient rules | Visual anchors and textual rules |
+| 3 | **MMCE** | Counterfactual explanation | Progressive perturbation of superpixels and words, analysis of prediction changes |
+| 4 | **SHAP** | Shapley value-based attribution | Visual and textual attributions, ablation analysis |
+| 5 | **MultiSHAP** | Cross-modal interaction analysis | Interaction matrix between visual patches and question terms |
+| 6 | **MM-SHAP** | Multimodal attribution | Visual and textual attributions, relative importance of modalities |
+| 7 | **RISE** | Perturbative visual saliency | Saliency map, Deletion/Insertion curves, and ablation of relevant regions |
+| 8 | **DIME** | Multimodal decomposition | Unimodal contributions (UC) and multimodal interactions (MI) |
+
+The methods are applied according to their respective implementation procedures and produce outputs that are subsequently processed by the evaluation pipeline.
+
+Explanations are not necessarily directly comparable in terms of attribution magnitude. For this reason, the framework provides specific analysis procedures for the different types of outputs.
+
+---
+
+## Framework Architecture
+
+The project is organized into two main phases to separate the computational workload:
+
+```mermaid
+flowchart TD
+    subgraph Input["Data & Model"]
+        D[(RadiologyMC Dataset<br/>78 instances + GT)]
+        M[MedGemma-4b-it Model<br/>VQA Wrapper]
+    end
+
+    subgraph Phase1["Phase 1: Explanation Generation (GPU / HPC)"]
+        CLI1[01_run_xai.py]
+        XAI["8 XAI Methods<br/>(LIME, Anchors, MMCE, SHAP,<br/>MultiSHAP, MM-SHAP, RISE, DIME)"]
+    end
+
+    subgraph Storage["Intermediate Outputs"]
+        PKL[(Serialized .pkl files<br/>Explanations + Timings)]
+    end
+
+    subgraph Phase2["Phase 2: Analysis & Evaluation (CPU)"]
+        CLI2[02_run_analisi.py]
+        EXT[Extraction & Filtering<br/>64 instances GT < 50%]
+        MET[Metrics & Statistical Tests<br/>IoU, Precision, Recall, Wilcoxon, Mann-Whitney]
+        VIS[Visualization & Comparison]
+    end
+
+    subgraph Output["Final Results"]
+        TAB[Comparative Tables]
+        FIG[Qualitative Figures & Charts]
+    end
+
+    D --> CLI1
+    M --> CLI1
+    CLI1 --> XAI
+    XAI --> PKL
+    PKL --> CLI2
+    D -. GT Annotations .-> EXT
+    CLI2 --> EXT
+    EXT --> MET
+    MET --> VIS
+    VIS --> TAB
+    VIS --> FIG
+```
+
+### Phase 1 — XAI Explanation Generation (GPU / HPC)
+
+The first phase includes:
+
+1. Loading the dataset and annotations.
+2. Initializing the MedGemma-4b-it model.
+3. Executing the selected XAI method.
+4. Generating explanations.
+5. Saving experimental outputs.
+
+Processing can be run on GPUs, including in HPC environments.
+
+### Phase 2 — Analysis and Comparative Evaluation (CPU)
+
+The second phase processes the outputs produced by the XAI methods to:
+
+1. Extract and standardize experimental information.
+2. Apply sample selection criteria.
+3. Compute evaluation metrics.
+4. Perform statistical comparisons.
+5. Generate tables and visualizations.
+6. Produce qualitative figures for individual instances.
+
+This phase is designed to run on CPU, using the previously generated outputs.
+
+---
+
+## Repository Structure
 
 ```text
 xai-radiology-vqa/
 │
-├── 01_run_xai.py                  # CLI per la generazione delle spiegazioni XAI
-├── 02_run_analisi.py              # CLI per l'analisi quantitativa e la visualizzazione
-├── requirements.txt               # Dipendenze Python
-├── LICENSE                        # Licenza MIT
-├── README.md                      # Documentazione del progetto
+├── 01_run_xai.py                  # CLI for XAI explanation generation
+├── 02_run_analisi.py              # CLI for quantitative analysis and visualization
+├── requirements.txt               # Python dependencies
+├── LICENSE                        # MIT License
+├── README.md                      # Project documentation (English)
+├── README.it.md                   # Project documentation (Italian)
 │
 ├── src/
-│   ├── dataset.py                 # Caricamento dataset, immagini e annotazioni GT
-│   ├── modello.py                 # Wrapper MedGemma-4b-it
+│   ├── dataset.py                 # Loading dataset, images, and GT annotations
+│   ├── modello.py                 # MedGemma-4b-it wrapper
 │   │
-│   ├── metodi/                    # Implementazioni dei metodi XAI
+│   ├── metodi/                    # XAI method implementations
 │   │   ├── lime_xai.py
 │   │   ├── anchors_xai.py
 │   │   ├── mmce_xai.py
@@ -152,10 +196,10 @@ xai-radiology-vqa/
 │   │   └── dime_xai.py
 │   │
 │   └── analisi/
-│       ├── metriche.py            # Metriche e test statistici
-│       ├── estrazione.py          # Estrazione e normalizzazione degli output
-│       ├── confronto.py           # Analisi comparative e generazione risultati
-│       └── visualizza_istanza.py  # Visualizzazione qualitativa delle spiegazioni
+│       ├── metriche.py            # Metrics and statistical tests
+│       ├── estrazione.py          # Output extraction and normalization
+│       ├── confronto.py           # Comparative analysis and result generation
+│       └── visualizza_istanza.py  # Qualitative visualization of explanations
 │
 └── notebooks/
     ├── 01_LIME.ipynb
@@ -169,78 +213,78 @@ xai-radiology-vqa/
     └── Analisi_e_confronto.ipynb
 ```
 
-Gli script principali consentono l'esecuzione automatizzata delle due fasi, mentre i notebook permettono di esplorare interattivamente le implementazioni e gli output dei singoli metodi.
+The main scripts allow automated execution of the two phases, while the notebooks allow interactive exploration of the implementations and outputs of individual methods.
 
 ---
 
-## Installazione
+## Installation
 
-### Requisiti
+### Requirements
 
-Per utilizzare il framework sono necessari:
+To use the framework, the following are required:
 
-- Python e le dipendenze specificate in `requirements.txt`.
-- Accesso al modello MedGemma-4b-it tramite Hugging Face.
-- Un ambiente GPU compatibile per la generazione delle spiegazioni XAI.
-- Un ambiente CPU per l'elaborazione dei risultati già generati.
+* Python and the dependencies specified in `requirements.txt`.
+* Access to the MedGemma-4b-it model via Hugging Face.
+* A compatible GPU environment for generating XAI explanations.
+* A CPU environment for processing the generated results.
 
-### Configurazione dell'ambiente
+### Environment Setup
 
-Clonare il repository:
+Clone the repository:
 
 ```bash
-git clone <URL_DEL_REPOSITORY>
+git clone <REPOSITORY_URL>
 cd xai-radiology-vqa
 ```
 
-Creare e attivare un ambiente virtuale:
+Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 ```
 
-Su Windows:
+On Windows:
 
 ```powershell
 .venv\Scripts\activate
 ```
 
-Installare le dipendenze:
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Scaricare il modello linguistico spaCy utilizzato dalla componente testuale di Anchors:
+Download the spaCy language model used by the textual component of Anchors:
 
 ```bash
 python -m spacy download en_core_web_md
 ```
 
-### Accesso a MedGemma
+### MedGemma Access
 
-Per utilizzare il modello è necessario disporre di un account Hugging Face autorizzato ad accedere a `google/medgemma-4b-it`.
+To use the model, you need a Hugging Face account authorized to access `google/medgemma-4b-it`.
 
-Dopo aver accettato le condizioni di accesso previste dal modello, configurare il token Hugging Face:
+After accepting the model's access terms, configure the Hugging Face token:
 
 ```bash
 export HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
 ```
 
-Il token deve essere mantenuto riservato e non deve essere inserito nei file versionati del repository.
+The token must be kept confidential and must not be committed to version-controlled files in the repository.
 
 ---
 
-## Utilizzo
+## Usage
 
-### 1. Generazione delle spiegazioni XAI (GPU / HPC)
+### 1. XAI Explanation Generation (GPU / HPC)
 
-Lo script `01_run_xai.py` costituisce il punto di ingresso per l'esecuzione dei metodi XAI.
+The `01_run_xai.py` script serves as the entry point for running the XAI methods.
 
-Consente di selezionare un singolo metodo oppure di eseguire tutti gli approcci implementati.
+It allows selecting a single method or running all implemented approaches.
 
-#### Esecuzione di un singolo metodo su una singola istanza
+#### Running a single method on a single instance
 
 ```bash
 python 01_run_xai.py \
@@ -249,9 +293,9 @@ python 01_run_xai.py \
     --output-dir ./output_pkl
 ```
 
-Questa modalità permette di elaborare una specifica istanza del dataset ed è adatta anche all'esecuzione distribuita mediante job indipendenti in ambienti HPC, ad esempio tramite SLURM array job.
+This mode processes a specific dataset instance and is also suitable for distributed execution via independent jobs in HPC environments, such as through SLURM array jobs.
 
-#### Esecuzione di tutti i metodi sull'intero dataset
+#### Running all methods on the entire dataset
 
 ```bash
 python 01_run_xai.py \
@@ -262,13 +306,13 @@ python 01_run_xai.py \
     --skip-existing
 ```
 
-L'opzione `--skip-existing` consente di evitare la rigenerazione degli output già disponibili.
+The `--skip-existing` option avoids regenerating outputs that are already available.
 
-#### Output della prima fase
+#### Output of the first phase
 
-I risultati vengono salvati nella directory specificata mediante `--output-dir`.
+Results are saved in the directory specified by `--output-dir`.
 
-La struttura prevede una sottocartella per ciascun metodo:
+The structure includes a subfolder for each method:
 
 ```text
 output_pkl/
@@ -282,19 +326,19 @@ output_pkl/
 └── 08-DIME/
 ```
 
-Gli output comprendono file serializzati in formato `.pkl`, contenenti le informazioni prodotte dai metodi per le singole istanze, e i dati relativi ai tempi di esecuzione.
+Outputs include serialized `.pkl` files containing the information produced by the methods for individual instances, as well as execution time data.
 
-Per l'esecuzione interattiva sono inoltre disponibili notebook dedicati ai singoli metodi nella directory `notebooks/`.
+Dedicated notebooks for individual methods are also available in the `notebooks/` directory for interactive execution.
 
 ---
 
-### 2. Analisi quantitativa e generazione dei risultati (CPU)
+### 2. Quantitative Analysis and Result Generation (CPU)
 
-Una volta generati gli output XAI, la pipeline di analisi può essere eseguita senza ripetere le elaborazioni GPU.
+Once the XAI outputs are generated, the analysis pipeline can be executed without repeating GPU computations.
 
-Lo script `02_run_analisi.py` si occupa dell'estrazione delle informazioni, del calcolo delle metriche, dei confronti statistici e della generazione delle tabelle e delle figure.
+The `02_run_analisi.py` script handles information extraction, metric calculation, statistical comparisons, and the generation of tables and figures.
 
-#### Esecuzione completa
+#### Full execution
 
 ```bash
 python 02_run_analisi.py \
@@ -303,9 +347,9 @@ python 02_run_analisi.py \
     --istanza-esempio 3
 ```
 
-Il parametro `--istanza-esempio` identifica l'istanza utilizzata per generare le visualizzazioni qualitative dei metodi XAI.
+The `--istanza-esempio` parameter identifies the instance used to generate qualitative visualizations of the XAI methods.
 
-La stessa fase può essere eseguita interattivamente mediante:
+The same phase can be executed interactively via:
 
 ```text
 notebooks/Analisi_e_confronto.ipynb
@@ -313,32 +357,32 @@ notebooks/Analisi_e_confronto.ipynb
 
 ---
 
-## Metodologia di valutazione
+## Evaluation Methodology
 
-### Coerenza visuale con la Ground Truth
+### Visual Consistency with Ground Truth
 
-La valutazione spaziale confronta le regioni evidenziate dai metodi XAI con le annotazioni cliniche di riferimento.
+The spatial evaluation compares the regions highlighted by the XAI methods against the reference clinical annotations.
 
-Le metriche principali comprendono:
+The main metrics include:
 
-| Metrica | Descrizione |
-|---|---|
-| **Precision** | Frazione dei pixel selezionati dal metodo appartenenti alla Ground Truth |
-| **Recall** | Frazione della Ground Truth coperta dalla spiegazione |
-| **IoU** | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
-| **Coverage** | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
+| Metric | Description |
+| --- | --- |
+| **Precision** | Fraction of pixels selected by the method belonging to the Ground Truth |
+| **Recall** | Fraction of the Ground Truth covered by the explanation |
+| **IoU** | Ratio between the intersection and union of the selected and annotated regions |
+| **Coverage** | Fraction of the total image area selected by the method |
 
-Poiché le maschere native dei metodi coprono aree differenti, il confronto diretto tra i metodi dotati di score visuale continuo viene inoltre effettuato **a parità di area selezionata (`top-10%` dei pixel)** e rapportato al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
+Because the native masks of the methods cover different areas, the direct comparison among methods with a continuous visual score is also performed at **equal selected area (`top-10%` of pixels)** and compared against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
 
-### Confronti statistici e analisi multimodale
+### Statistical Comparisons and Multimodal Analysis
 
-- **Confronto tra metodi (`top-10%`):** test appaiato dei ranghi con segno di Wilcoxon con correlazione rango-biseriale e correzione sequenziale di Holm.
-- **Analisi per correttezza della risposta:** confronto tra predizioni corrette ed errate mediante test U di Mann--Whitney ($\delta$ di Cliff), test esatto di Fisher per le proporzioni e correzione di Holm.
-- **Accordo tra attribuzioni testuali:** normalizzazione per istanza e correlazione di rango di Spearman ($\bar{\rho}$) sui token comuni.
-- **Analisi multimodale e tempi:** aggregazione delle grandezze native (quote MM-SHAP, ablazioni LIME/SHAP, controfattuali MMCE, ablazione RISE, interazioni MultiSHAP/DIME) e distribuzione dei tempi di esecuzione per istanza.
+* **Comparison between methods (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
+* **Analysis by answer correctness:** comparison between correct and incorrect predictions using the Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction.
+* **Agreement between textual attributions:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens.
+* **Multimodal analysis and timing:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and distribution of execution times per instance.
 
 ---
 
-## Licenza
+## License
 
-Questo progetto è distribuito con licenza **MIT** — vedi il file [LICENSE](LICENSE) per i dettagli.
+This project is distributed under the **MIT** License — see the [LICENSE](LICENSE) file for details.
