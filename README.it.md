@@ -42,7 +42,7 @@ Gli esperimenti utilizzano **MedGemma-4b-it**, un modello multimodale della fami
 
 Il modello viene impiegato nel task di *Visual Question Answering* radiologico, ricevendo in input un'immagine e una domanda a risposta multipla.
 
-Il framework comprende un wrapper dedicato alla gestione del modello e al calcolo delle probabilità associate alle opzioni di risposta.
+Il framework comprende un wrapper dedicato (`src/modello.py`) alla gestione del modello e al calcolo delle probabilità associate alle opzioni di risposta. I pesi del modello non sono inclusi in questo repository: vengono scaricati automaticamente da Hugging Face Hub alla prima esecuzione (con cache locale configurabile tramite `--cache-dir` o `HF_HOME`) mediante un `HF_TOKEN` autorizzato.
 
 **Modello Hugging Face:** [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)
 
@@ -71,6 +71,8 @@ Il campione sperimentale iniziale comprende **78 istanze annotate**, distribuite
 Per le analisi comparative delle spiegazioni visuali sono state escluse 14 istanze caratterizzate da bounding box con un'area superiore al 50% della superficie dell'immagine.
 
 Il campione finale utilizzato per la valutazione comprende pertanto **64 istanze**.
+
+Immagini e annotazioni sono ospitate separatamente e non sono incluse in questo repository: `src/dataset.py` scarica automaticamente il JSON delle annotazioni e le immagini al volo dal repository dedicato (oppure legge un file JSON locale se viene passato `--dataset-json`).
 
 **Repository dataset:** [serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)
 
@@ -131,7 +133,7 @@ flowchart TD
     end
 
     subgraph Storage["Output Intermedi"]
-        PKL[("Spiegazioni (.pkl)<br/>Tempi (.csv)")]
+        PKL[/"Spiegazioni (.pkl)<br/>Tempi (.csv)"/]
     end
 
     subgraph Fase2["Fase 2: Analisi e Valutazione (CPU)"]

@@ -42,7 +42,7 @@ The experiments use **MedGemma-4b-it**, a multimodal model from Google's MedGemm
 
 The model is employed in the radiological *Visual Question Answering* task, taking an image and a multiple-choice question as input.
 
-The framework includes a dedicated wrapper for managing the model and computing the probabilities associated with the answer options.
+The framework includes a dedicated wrapper (`src/modello.py`) for managing the model and computing the probabilities associated with the answer options. The model weights are not stored in this repository: they are downloaded automatically from Hugging Face Hub on first execution (cached locally via `--cache-dir` or `HF_HOME`) using an authorized `HF_TOKEN`.
 
 **Hugging Face Model:** [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)
 
@@ -71,6 +71,8 @@ The initial experimental sample comprises **78 annotated instances**, distribute
 For comparative analyses of visual explanations, 14 instances characterized by bounding boxes covering more than 50% of the image area were excluded.
 
 The final sample used for evaluation therefore comprises **64 instances**.
+
+Images and annotations are hosted separately and are not bundled in this repository: `src/dataset.py` automatically downloads the annotation JSON and images on demand from the dataset repository (or reads a local JSON file when `--dataset-json` is specified).
 
 **Dataset Repository:** [serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)
 
@@ -131,7 +133,7 @@ flowchart TD
     end
 
     subgraph Storage["Intermediate Outputs"]
-        PKL[("Explanations (.pkl)<br/>Timings (.csv)")]
+        PKL[/"Explanations (.pkl)<br/>Timings (.csv)"/]
     end
 
     subgraph Phase2["Phase 2: Analysis & Evaluation (CPU)"]
