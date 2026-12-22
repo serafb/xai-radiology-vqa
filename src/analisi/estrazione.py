@@ -165,7 +165,11 @@ def estrai_tutti_i_dati(
     ties_topq: set[tuple[str, int]] = set()
 
     for idx in range(n_istanze):
-        d_ref = carica_pkl_metodo(root_pkl, "LIME", idx)
+        d_ref = None
+        for metodo in ORDINE_METODI:
+            d_ref = carica_pkl_metodo(root_pkl, metodo, idx)
+            if d_ref is not None:
+                break
         if d_ref is None:
             continue
         gi = d_ref["global_inputs"]

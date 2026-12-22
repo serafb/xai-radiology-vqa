@@ -20,10 +20,21 @@ def main() -> None:
     parser.add_argument("--n-istanze", type=int, default=78, help="Numero totale di istanze nel dataset (default: 78).")
     parser.add_argument("--soglia-gt", type=float, default=0.50, help="Soglia massima di area GT ammessa (default: 0.50).")
     parser.add_argument("--istanza-esempio", type=int, default=3, help="Indice dell'istanza per le figure dei singoli metodi (default: 3).")
+    parser.add_argument(
+        "--solo-istanza",
+        action="store_true",
+        help="Genera solo le figure dei metodi disponibili per --istanza-esempio, saltando tabelle e grafici comparativi.",
+    )
     args = parser.parse_args()
 
     root_pkl = Path(args.cartella_pkl)
     out_dir = Path(args.output_dir)
+
+    if args.solo_istanza:
+        print(f"Generazione figure dei metodi disponibili sull'istanza ID={args.istanza_esempio}...", flush=True)
+        visualizza_istanza_completa(root_pkl, out_dir / "figure_singoli_metodi", sample_id=args.istanza_esempio)
+        print(f"\nCompletato! Output salvati in: {(out_dir / 'figure_singoli_metodi').resolve()}", flush=True)
+        return
 
     print("1/3 Estrazione metriche e maschere dai file PKL...", flush=True)
     dati = estrai_tutti_i_dati(root_pkl, n_istanze=args.n_istanze, soglia_esclusione_gt=args.soglia_gt)

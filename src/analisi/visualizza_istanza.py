@@ -8,6 +8,7 @@ from matplotlib.colors import TwoSlopeNorm
 from matplotlib.patches import Rectangle
 from scipy.ndimage import binary_dilation
 
+from ..metodi import ORDINE_METODI
 from .estrazione import carica_pkl_metodo, estrai_output_visuale
 from .metriche import salva_figura
 
@@ -48,9 +49,13 @@ def _barplot_parole(ax, parole: list[str], score: list[float], titolo: str, xlab
 def visualizza_istanza_completa(root_pkl: Path, cartella_output: Path, sample_id: int = 3) -> None:
     """Genera le figure (originale + 8 metodi) sull'istanza `sample_id`."""
     out_dir = cartella_output / f"istanza_ID{sample_id:02d}"
-    d_ref = carica_pkl_metodo(root_pkl, "LIME", sample_id)
+    d_ref = None
+    for metodo in ORDINE_METODI:
+        d_ref = carica_pkl_metodo(root_pkl, metodo, sample_id)
+        if d_ref is not None:
+            break
     if d_ref is None:
-        raise FileNotFoundError(f"PKL non trovato per l'istanza {sample_id} in {root_pkl}")
+        raise FileNotFoundError(f"Nessun PKL trovato per l'istanza {sample_id} in {root_pkl}")
 
     gi = d_ref["global_inputs"]
     img = gi["image_np"]
