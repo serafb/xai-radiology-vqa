@@ -84,7 +84,7 @@ The framework integrates eight XAI methods characterized by different explanatio
 | --- | --- | --- | --- | --- | --- |
 | 1 | **LIME** | Perturbative local explanation | [marcotcr/lime](https://github.com/marcotcr/lime) | Integration & extension | SLIC superpixels, textual attributions, and multimodal ablation |
 | 2 | **Anchors** | Locally sufficient rules | [SeldonIO/alibi](https://github.com/SeldonIO/alibi) | Integration & extension | Visual anchors, textual rules, and anchor-removal stability analysis |
-| 3 | **MMCE** | Counterfactual explanation | Wachter et al. (2017) | Original development | Greedy progressive perturbation of superpixels and words, prediction flip analysis |
+| 3 | **MMCE** | Counterfactual explanation | [Wachter et al. (2017)](https://arxiv.org/abs/1711.00399) | Original development | Greedy progressive perturbation of superpixels and words, prediction flip analysis |
 | 4 | **SHAP** | Shapley value-based attribution | [shap/shap](https://github.com/shap/shap) | Integration & extension | Visual and textual attributions, multimodal ablation |
 | 5 | **MultiSHAP** | Cross-modal interaction analysis | [WGLab/MultiSHAP](https://github.com/WGLab/MultiSHAP) | Reimplementation | Patch–word interaction matrix ($I_{\mathrm{CCS}}$) via Monte Carlo sampling |
 | 6 | **MM-SHAP** | Multimodal attribution | [jornjan/mmshap-XAI2024](https://github.com/jornjan/mmshap-XAI2024) | Integration | Visual and textual attributions, relative modality importance ($V\text{-SHAP}$ / $T\text{-SHAP}$) |
@@ -93,12 +93,20 @@ The framework integrates eight XAI methods characterized by different explanatio
 
 ### Adaptations and Multimodal Extensions
 
-Since existing XAI libraries and reference implementations are not directly compatible with MedGemma-4b-it in a multiple-choice radiological VQA setting, each method was adapted or developed according to four levels of intervention:
+Since existing XAI libraries and reference implementations are not directly compatible with MedGemma-4b-it in a multiple-choice radiological VQA setting, all eight methods were connected to the model through custom probabilistic VQA adapters (`MedGemmaVQA`). The table below summarizes the implementation strategy and extensions introduced for each method (`✓` = yes, `✗` = no, `—` = not applicable):
 
-* **Integration & extension (`LIME`, `Anchors`, `SHAP`):** existing libraries (`lime`, `alibi`, `shap`) were wrapped with custom visual (SLIC superpixels) and textual prediction interfaces for MedGemma, and **extended with custom multimodal ablation/stability analyses** that measure how removing the top visual and textual evidences (individually and jointly) affects the predicted option probability.
-* **Integration (`MM-SHAP`):** combines custom visual and textual `KernelExplainer` adapters for MedGemma with the modality-importance aggregation logic from `mmshap-XAI2024`.
-* **Reimplementation from scratch (`MultiSHAP`, `RISE`, `DIME`):** reimplemented directly in Python as model-agnostic procedures tailored to MedGemma's probabilistic VQA output (`MultiSHAP` via Monte Carlo coalition sampling with LRU caching; `RISE` with random bilinear masks plus Deletion/Insertion curves and top-10% pixel ablation; `DIME` via global cross-instance matrix disentanglement into UC and MI).
-* **Original development (`MMCE` — *Minimal Multimodal Counterfactual Explanations*):** designed and implemented from scratch in Python following counterfactual principles, combining leave-one-out feature screening with a greedy cumulative masking search over SLIC superpixels and question words to flip the model's prediction toward the second most probable class.
+| Method | Imported Library | Development | VQA Adaptation | Visual | Text | Native Multimodal Evaluation | Multimodal Extension |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **LIME** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
+| **Anchors** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
+| **MMCE** | ✗ | Original | ✓ | ✓ | ✓ | ✓ | — |
+| **SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
+| **MultiSHAP** | ✗ | Reimplementation | ✓ | ✓ | ✓ | ✓ | — |
+| **MM-SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✓ | — |
+| **RISE** | ✗ | Reimplementation | ✓ | ✓ | ✗ | ✗ | ✗ |
+| **DIME** | ✗ | Reimplementation | ✓ | ✓ | ✓ | ✓ | — |
+
+The custom multimodal extensions consist of individual and joint visual/textual ablation analyses for **LIME** and **SHAP**, and anchor-removal stability tests for **Anchors**; **RISE** additionally includes Deletion/Insertion fidelity curves and top-10% visual ablation.
 
 Explanations are not necessarily directly comparable in terms of attribution magnitude. For this reason, the framework provides specific analysis procedures for the different types of outputs.
 
@@ -117,11 +125,13 @@ flowchart TD
 
     subgraph Phase1["Phase 1: Explanation Generation (GPU / HPC)"]
         CLI1["01_run_xai.py"]
-        XAI["8 XAI Methods (src/metodi/)<br/>LIME, Anchors, MMCE, SHAP,<br/>MultiSHAP, MM-SHAP, RISE, DIME"]
+        subgraph XAI["XAI_Methods"]
+            METHODS["• lime_xai.py<br/>• anchors_xai.py<br/>• mmce_xai.py<br/>• shap_xai.py<br/>• multishap_xai.py<br/>• mmshap_xai.py<br/>• rise_xai.py<br/>• dime_xai.py"]
+        end
     end
 
     subgraph Storage["Intermediate Outputs"]
-        PKL[("Serialized Outputs<br/>Explanations & GT (.pkl) + Timings (.csv)")]
+        PKL[("Explanations (.pkl)<br/>Timings (.csv)")]
     end
 
     subgraph Phase2["Phase 2: Analysis & Evaluation (CPU)"]
@@ -139,8 +149,8 @@ flowchart TD
 
     D --> CLI1
     M --> CLI1
-    CLI1 --> XAI
-    XAI --> PKL
+    CLI1 --> METHODS
+    METHODS --> PKL
     PKL --> CLI2
     CLI2 --> EXT
     EXT --> CONF
@@ -148,6 +158,8 @@ flowchart TD
     CONF --> TAB
     CONF --> CHART
     VIS --> FIG
+
+    style METHODS text-align:left
 ```
 
 ### Phase 1 — XAI Explanation Generation (GPU / HPC)
