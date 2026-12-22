@@ -348,7 +348,19 @@ python 02_run_analisi.py \
     --istanza-esempio 3
 ```
 
-Il parametro `--istanza-esempio` identifica l'istanza utilizzata per generare le visualizzazioni qualitative dei metodi XAI.
+Il parametro `--istanza-esempio` identifica l'istanza utilizzata per generare le visualizzazioni qualitative dei metodi XAI. I risultati vengono salvati in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`) e `figure_singoli_metodi/` (`.png`, `.pdf`).
+
+#### Visualizzazione di una singola istanza (anche con un solo metodo)
+
+Se è stato eseguito solo un sottoinsieme dei metodi (o un singolo metodo) su una specifica istanza, è possibile generare direttamente le relative figure qualitative senza eseguire l'analisi comparativa completa:
+
+```bash
+python 02_run_analisi.py \
+    --cartella-pkl ./output_pkl \
+    --output-dir ./risultati \
+    --istanza-esempio 3 \
+    --solo-istanza
+```
 
 ---
 

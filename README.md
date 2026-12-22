@@ -348,7 +348,19 @@ python 02_run_analisi.py \
     --istanza-esempio 3
 ```
 
-The `--istanza-esempio` parameter identifies the instance used to generate qualitative visualizations of the XAI methods.
+The `--istanza-esempio` parameter identifies the instance used to generate qualitative visualizations of the XAI methods. Results are saved in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`), and `figure_singoli_metodi/` (`.png`, `.pdf`).
+
+#### Visualizing a single instance (even with a single method)
+
+If only a subset of methods (or a single method) has been run on a specific instance, you can generate its qualitative figures directly without running the full comparative analysis:
+
+```bash
+python 02_run_analisi.py \
+    --cartella-pkl ./output_pkl \
+    --output-dir ./risultati \
+    --istanza-esempio 3 \
+    --solo-istanza
+```
 
 ---
 
