@@ -10,7 +10,7 @@ def esegui_lime(
     modello,
     global_inputs: dict,
     num_samples_vis: int = 1000,
-    num_samples_txt: int = 1000,
+    num_samples_txt: int = 5000,
     n_segments: int = 50,
     compactness: float = 10.0,
     sigma: float = 0.0,
@@ -83,7 +83,7 @@ def esegui_lime(
     img_masked = image_np.copy()
     for s_id in top_seg_ids:
         img_masked[segments == s_id] = 0
-    q_masked = " ".join(w for w in question.split() if w.strip(".,?!;:\"'()").lower() != top_word.lower())
+    q_masked = question.replace(top_word, "[MASK]") if top_word else question
 
     p_full = float(probs0[pred_idx])
     p_no_v = float(modello.probabilita_opzioni(Image.fromarray(img_masked), question, options)[pred_idx])
@@ -117,8 +117,8 @@ def esegui_lime(
             "p_no_v": p_no_v,
             "p_no_t": p_no_t,
             "p_none": p_none,
-            "vis_reliance": p_full - p_no_v,
-            "txt_reliance": p_full - p_no_t,
+            "vis_reliance": (p_full - p_no_v) / p_full if p_full > 0 else 0.0,
+            "txt_reliance": (p_full - p_no_t) / p_full if p_full > 0 else 0.0,
             "synergy_score": p_full - p_no_v - p_no_t + p_none,
         },
         "global_inputs": global_inputs,

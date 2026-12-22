@@ -52,7 +52,7 @@ def esegui_shap(
         risultati = []
         for mask in masks:
             q_pert = " ".join(w for w, active in zip(words, mask) if active >= 0.5)
-            p = modello.probabilita_opzioni(pil_orig, q_pert, options)[pred_idx]
+            p = modello.probabilita_opzioni(pil_orig, q_pert if q_pert else "image", options)[pred_idx]
             risultati.append(float(p))
         return np.asarray(risultati, dtype=np.float64)
 
@@ -72,7 +72,7 @@ def esegui_shap(
     img_no_v = image_np.copy()
     for s_id in top_seg_ids:
         img_no_v[segments == s_id] = 0
-    q_no_t = " ".join(w for j, w in enumerate(words) if j != top_word_idx)
+    q_no_t = question.replace(top_word, "[MASK]")
 
     p_full = float(probs0[pred_idx])
     p_no_v = float(modello.probabilita_opzioni(Image.fromarray(img_no_v), question, options)[pred_idx])

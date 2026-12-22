@@ -41,6 +41,8 @@ def esegui_mmshap(
         risultati = []
         for mask in masks:
             q_pert = " ".join(w for w, active in zip(words, mask) if active >= 0.5)
+            if not q_pert.strip():
+                q_pert = " "
             risultati.append(modello.probabilita_opzioni(pil_orig, q_pert, options))
         return np.asarray(risultati, dtype=np.float64)
 
