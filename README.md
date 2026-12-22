@@ -5,8 +5,8 @@
 ### Implementation and Comparative Evaluation of XAI Methods for Vision-Language Models
 
 > **Master's Thesis Project in Computer Engineering**\
-> University of Naples Federico II\
-> Polytechnic and Basic Sciences School
+> Università degli Studi di Napoli Federico II\
+> Scuola Politecnica e delle Scienze di Base
 
 A modular framework developed in **Python** for the application and comparative evaluation of **eight Explainable Artificial Intelligence (XAI) methods** on the **MedGemma-4b-it** Vision-Language model, in the context of radiological *Visual Question Answering* (VQA).
 
