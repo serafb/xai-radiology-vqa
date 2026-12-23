@@ -32,7 +32,7 @@ def esegui_lime(
         out = []
         for arr in batch_np:
             pil = Image.fromarray(arr.astype(np.uint8))
-            out.append(modello.probabilita_opzioni(pil, question, options))
+            out.append(modello.option_probabilities(pil, question, options))
         return np.asarray(out, dtype=np.float32)
 
     explainer_img = lime_image.LimeImageExplainer(random_state=seed)
@@ -62,7 +62,7 @@ def esegui_lime(
     def predict_texts(texts: list[str]) -> np.ndarray:
         pil_orig = Image.fromarray(image_np)
         return np.asarray(
-            [modello.probabilita_opzioni(pil_orig, t, options) for t in texts],
+            [modello.option_probabilities(pil_orig, t, options) for t in texts],
             dtype=np.float32,
         )
 
@@ -86,9 +86,9 @@ def esegui_lime(
     q_masked = question.replace(top_word, "[MASK]") if top_word else question
 
     p_full = float(probs0[pred_idx])
-    p_no_v = float(modello.probabilita_opzioni(Image.fromarray(img_masked), question, options)[pred_idx])
-    p_no_t = float(modello.probabilita_opzioni(Image.fromarray(image_np), q_masked, options)[pred_idx])
-    p_none = float(modello.probabilita_opzioni(Image.fromarray(img_masked), q_masked, options)[pred_idx])
+    p_no_v = float(modello.option_probabilities(Image.fromarray(img_masked), question, options)[pred_idx])
+    p_no_t = float(modello.option_probabilities(Image.fromarray(image_np), q_masked, options)[pred_idx])
+    p_none = float(modello.option_probabilities(Image.fromarray(img_masked), q_masked, options)[pred_idx])
 
     return {
         "image_config": {

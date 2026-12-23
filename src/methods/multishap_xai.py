@@ -46,7 +46,7 @@ def esegui_multishap(
                 idx_p += 1
 
         q_masked = " ".join(w_tok if bit == 1 else "[MASK]" for w_tok, bit in zip(words, mask_txt))
-        probs = modello.probabilita_opzioni(Image.fromarray(arr), q_masked, options)
+        probs = modello.option_probabilities(Image.fromarray(arr), q_masked, options)
         score = float(np.log(float(probs[pred_idx]) + 1e-12))
         cache[chiave] = score
         return score

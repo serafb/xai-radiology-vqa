@@ -34,7 +34,7 @@ def esegui_mmshap(
             for i, active in enumerate(mask):
                 if active < 0.5:
                     temp_img[segments == i] = 0
-            risultati.append(modello.probabilita_opzioni(Image.fromarray(temp_img), question, options))
+            risultati.append(modello.option_probabilities(Image.fromarray(temp_img), question, options))
         return np.asarray(risultati, dtype=np.float64)
 
     def predict_text(masks: np.ndarray) -> np.ndarray:
@@ -43,7 +43,7 @@ def esegui_mmshap(
             q_pert = " ".join(w for w, active in zip(words, mask) if active >= 0.5)
             if not q_pert.strip():
                 q_pert = " "
-            risultati.append(modello.probabilita_opzioni(pil_orig, q_pert, options))
+            risultati.append(modello.option_probabilities(pil_orig, q_pert, options))
         return np.asarray(risultati, dtype=np.float64)
 
     explainer_img = shap.KernelExplainer(predict_image, np.zeros((1, num_segments)))

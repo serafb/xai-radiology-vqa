@@ -49,7 +49,7 @@ def esegui_rise(
     salience = np.zeros((h, w), dtype=np.float32)
     for mask in masks:
         masked_img = (image_np * mask[..., np.newaxis]).astype(np.uint8)
-        probs = modello.probabilita_opzioni(Image.fromarray(masked_img), question, options)
+        probs = modello.option_probabilities(Image.fromarray(masked_img), question, options)
         salience += probs[pred_idx] * mask
     salience /= (n_masks * p1)
 
@@ -59,8 +59,8 @@ def esegui_rise(
     img_del = image_np.copy().reshape(-1, 3)
     img_ins = np.zeros_like(img_del)
 
-    p_orig = float(modello.probabilita_opzioni(Image.fromarray(image_np), question, options)[pred_idx])
-    p_black = float(modello.probabilita_opzioni(Image.fromarray(np.zeros_like(image_np)), question, options)[pred_idx])
+    p_orig = float(modello.option_probabilities(Image.fromarray(image_np), question, options)[pred_idx])
+    p_black = float(modello.option_probabilities(Image.fromarray(np.zeros_like(image_np)), question, options)[pred_idx])
     del_probs = [p_orig]
     ins_probs = [p_black]
 
@@ -70,8 +70,8 @@ def esegui_rise(
         idx_slice = sorted_indices[s * step_size:(s + 1) * step_size]
         img_del[idx_slice] = 0
         img_ins[idx_slice] = flat_orig[idx_slice]
-        del_probs.append(float(modello.probabilita_opzioni(Image.fromarray(img_del.reshape(h, w, 3)), question, options)[pred_idx]))
-        ins_probs.append(float(modello.probabilita_opzioni(Image.fromarray(img_ins.reshape(h, w, 3)), question, options)[pred_idx]))
+        del_probs.append(float(modello.option_probabilities(Image.fromarray(img_del.reshape(h, w, 3)), question, options)[pred_idx]))
+        ins_probs.append(float(modello.option_probabilities(Image.fromarray(img_ins.reshape(h, w, 3)), question, options)[pred_idx]))
 
     auc_del = float(np.trapezoid(del_probs, dx=1.0 / steps))
     auc_ins = float(np.trapezoid(ins_probs, dx=1.0 / steps))
@@ -81,7 +81,7 @@ def esegui_rise(
     impact_mask = salience >= soglia
     cf_image = image_np.copy()
     cf_image[impact_mask] = 0
-    cf_probs = modello.probabilita_opzioni(Image.fromarray(cf_image), question, options)
+    cf_probs = modello.option_probabilities(Image.fromarray(cf_image), question, options)
     new_pred_idx = int(np.argmax(cf_probs))
 
     return {

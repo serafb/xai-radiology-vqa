@@ -41,7 +41,7 @@ def esegui_anchors(
         out = []
         for arr in batch_np:
             pil = Image.fromarray(arr.astype(np.uint8))
-            out.append(modello.probabilita_opzioni(pil, question, options))
+            out.append(modello.option_probabilities(pil, question, options))
         return np.asarray(out, dtype=np.float32)
 
     explainer_img = AnchorImage(
@@ -74,7 +74,7 @@ def esegui_anchors(
     def predict_texts(texts: list[str]) -> np.ndarray:
         pil_orig = Image.fromarray(image_np)
         return np.asarray(
-            [int(np.argmax(modello.probabilita_opzioni(pil_orig, t, options))) for t in texts],
+            [int(np.argmax(modello.option_probabilities(pil_orig, t, options))) for t in texts],
             dtype=np.int64,
         )
 
@@ -100,9 +100,9 @@ def esegui_anchors(
     for w in anchor_words:
         q_no_t = q_no_t.replace(w, "UNK")
 
-    probs_no_v = modello.probabilita_opzioni(Image.fromarray(img_no_v), question, options)
-    probs_no_t = modello.probabilita_opzioni(Image.fromarray(image_np), q_no_t, options)
-    probs_none = modello.probabilita_opzioni(Image.fromarray(img_no_v), q_no_t, options)
+    probs_no_v = modello.option_probabilities(Image.fromarray(img_no_v), question, options)
+    probs_no_t = modello.option_probabilities(Image.fromarray(image_np), q_no_t, options)
+    probs_none = modello.option_probabilities(Image.fromarray(img_no_v), q_no_t, options)
 
     return {
         "anchor_image_data": {

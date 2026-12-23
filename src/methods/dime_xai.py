@@ -5,7 +5,7 @@ import torch
 from PIL import Image
 from skimage.segmentation import slic
 
-from ..dataset import carica_istanza
+from ..dataset import load_instance
 
 
 def _scomposizione_uc_mi(L_matrix: torch.Tensor, k_idx: int, target_cls: int) -> tuple[float, float]:
@@ -36,7 +36,7 @@ def esegui_dime(
 
     altri = [i for i in range(len(dataset)) if i != idx_target]
     dime_indices = [idx_target] + [int(x) for x in rng.choice(altri, size=n_global - 1, replace=False)]
-    cached_samples = [carica_istanza(dataset, i, cache_immagini) for i in dime_indices]
+    cached_samples = [load_instance(dataset, i, cache_immagini) for i in dime_indices]
 
     # Costruzione matrice L iniziale (N x N x C)
     N, C = len(dime_indices), len(options)
@@ -45,7 +45,7 @@ def esegui_dime(
         img_i = cached_samples[i][0]
         for j in range(N):
             txt_j = cached_samples[j][1]
-            probs = modello.probabilita_opzioni(img_i, txt_j, options)
+            probs = modello.option_probabilities(img_i, txt_j, options)
             L_init[i, j] = torch.tensor(probs, device=modello.device, dtype=torch.float32)
 
     k = 0
@@ -59,7 +59,7 @@ def esegui_dime(
         perturbed_txt = " ".join(words[:i] + words[i + 1:])
         L_prime = L_init.clone()
         for n in range(N):
-            probs = modello.probabilita_opzioni(cached_samples[n][0], perturbed_txt, options)
+            probs = modello.option_probabilities(cached_samples[n][0], perturbed_txt, options)
             L_prime[n, k] = torch.tensor(probs, device=modello.device, dtype=torch.float32)
         uc, mi = _scomposizione_uc_mi(L_prime, k, target_cls)
         t_uc.append(orig_uc - uc)
@@ -81,7 +81,7 @@ def esegui_dime(
         temp_pil = Image.fromarray(temp_img)
         L_prime = L_init.clone()
         for n in range(N):
-            probs = modello.probabilita_opzioni(temp_pil, cached_samples[n][1], options)
+            probs = modello.option_probabilities(temp_pil, cached_samples[n][1], options)
             L_prime[k, n] = torch.tensor(probs, device=modello.device, dtype=torch.float32)
         uc, mi = _scomposizione_uc_mi(L_prime, k, target_cls)
         for sid in range(num_segs):
