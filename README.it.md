@@ -64,7 +64,32 @@ Le estensioni multimodali comprendono l'analisi di ablazione individuale e congi
 
 ---
 
+## Metodologia di valutazione
+
+### Coerenza visuale con la Ground Truth
+
+| Metrica | Descrizione |
+| --- | --- |
+| **Precision** | Frazione dei pixel selezionati dal metodo appartenenti alla Ground Truth |
+| **Recall** | Frazione della Ground Truth coperta dalla spiegazione |
+| **IoU** | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
+| **Coverage** | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
+
+Poiché le maschere native coprono aree differenti, i metodi con score visuale continuo sono confrontati anche **a parità di area selezionata (`top-10%` dei pixel)** rispetto al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
+
+### Confronti statistici e analisi multimodale
+
+* **Confronto tra metodi (`top-10%`):** test appaiato di Wilcoxon con correlazione rango-biseriale e correzione sequenziale di Holm.
+* **Correttezza della risposta:** test U di Mann–Whitney ($\delta$ di Cliff), test esatto di Fisher per le proporzioni e correzione di Holm tra predizioni corrette ed errate.
+* **Accordo testuale:** normalizzazione per istanza e correlazione di rango di Spearman ($\bar{\rho}$) sui token comuni ($\ge 5$).
+* **Analisi multimodale e tempi:** aggregazione delle grandezze native (quote MM-SHAP, ablazioni LIME/SHAP, controfattuali MMCE, ablazione RISE, interazioni MultiSHAP/DIME) e distribuzione dei tempi di esecuzione per istanza.
+
+---
+
 ## Architettura del framework
+
+* **Fase 1 (GPU / HPC):** carica il dataset e MedGemma-4b-it, esegue i metodi XAI selezionati e serializza le spiegazioni (`.pkl`) e i tempi di esecuzione (`.csv`).
+* **Fase 2 (CPU):** estrae e filtra le istanze (`GT ≤ 50%`), calcola metriche spaziali e test statistici e genera tabelle, grafici comparativi e figure qualitative direttamente dai `.pkl`.
 
 ```mermaid
 flowchart TD
@@ -112,9 +137,6 @@ flowchart TD
     style METHODS text-align:left
 ```
 
-* **Fase 1 (GPU / HPC):** carica il dataset e MedGemma-4b-it, esegue i metodi XAI selezionati e serializza le spiegazioni (`.pkl`) e i tempi di esecuzione (`.csv`).
-* **Fase 2 (CPU):** estrae e filtra le istanze (`GT ≤ 50%`), calcola metriche spaziali e test statistici e genera tabelle, grafici comparativi e figure qualitative direttamente dai `.pkl`.
-
 ---
 
 ## Struttura del repository
@@ -139,28 +161,6 @@ xai-radiology-vqa/
     ├── 01_LIME.ipynb ... 08_DIME.ipynb
     └── Analisi_e_confronto.ipynb
 ```
-
----
-
-## Metodologia di valutazione
-
-### Coerenza visuale con la Ground Truth
-
-| Metrica | Descrizione |
-| --- | --- |
-| **Precision** | Frazione dei pixel selezionati dal metodo appartenenti alla Ground Truth |
-| **Recall** | Frazione della Ground Truth coperta dalla spiegazione |
-| **IoU** | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
-| **Coverage** | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
-
-Poiché le maschere native coprono aree differenti, i metodi con score visuale continuo sono confrontati anche **a parità di area selezionata (`top-10%` dei pixel)** rispetto al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
-
-### Confronti statistici e analisi multimodale
-
-* **Confronto tra metodi (`top-10%`):** test appaiato di Wilcoxon con correlazione rango-biseriale e correzione sequenziale di Holm.
-* **Correttezza della risposta:** test U di Mann–Whitney ($\delta$ di Cliff), test esatto di Fisher per le proporzioni e correzione di Holm tra predizioni corrette ed errate.
-* **Accordo testuale:** normalizzazione per istanza e correlazione di rango di Spearman ($\bar{\rho}$) sui token comuni ($\ge 5$).
-* **Analisi multimodale e tempi:** aggregazione delle grandezze native (quote MM-SHAP, ablazioni LIME/SHAP, controfattuali MMCE, ablazione RISE, interazioni MultiSHAP/DIME) e distribuzione dei tempi di esecuzione per istanza.
 
 ---
 

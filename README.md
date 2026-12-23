@@ -5,7 +5,7 @@
 ### Implementation and Comparative Evaluation of XAI Methods for Vision-Language Models
 
 > **Master's Thesis Project in Computer Engineering**\
-> University of Naples Federico II — Polytechnic and Basic Sciences School
+> Università degli Studi di Napoli Federico II — Scuola Politecnica e delle Scienze di Base
 
 A modular **Python** framework for applying and comparatively evaluating **eight Explainable Artificial Intelligence (XAI) methods** on the **MedGemma-4b-it** Vision-Language model in radiological *Visual Question Answering* (VQA).
 
@@ -64,7 +64,32 @@ The custom multimodal extensions consist of individual and joint visual/textual 
 
 ---
 
+## Evaluation Methodology
+
+### Visual Consistency with Ground Truth
+
+| Metric | Description |
+| --- | --- |
+| **Precision** | Fraction of pixels selected by the method belonging to the Ground Truth |
+| **Recall** | Fraction of the Ground Truth covered by the explanation |
+| **IoU** | Ratio between the intersection and union of the selected and annotated regions |
+| **Coverage** | Fraction of the total image area selected by the method |
+
+Because native masks vary in size, methods with continuous visual scores are also compared at **equal selected area (`top-10%` of pixels)** against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
+
+### Statistical Comparisons and Multimodal Analysis
+
+* **Method comparison (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
+* **Answer correctness:** Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction between correct and incorrect predictions.
+* **Textual agreement:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens ($\ge 5$).
+* **Multimodal analysis and timings:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and per-instance execution time distributions.
+
+---
+
 ## Framework Architecture
+
+* **Phase 1 (GPU / HPC):** loads dataset and MedGemma-4b-it, executes the selected XAI method(s), and serializes per-instance explanations (`.pkl`) and execution timings (`.csv`).
+* **Phase 2 (CPU):** extracts and filters instances (`GT ≤ 50%`), computes spatial/statistical metrics, and generates comparative tables, charts, and single-instance qualitative figures directly from the saved `.pkl` files.
 
 ```mermaid
 flowchart TD
@@ -112,9 +137,6 @@ flowchart TD
     style METHODS text-align:left
 ```
 
-* **Phase 1 (GPU / HPC):** loads dataset and MedGemma-4b-it, executes the selected XAI method(s), and serializes per-instance explanations (`.pkl`) and execution timings (`.csv`).
-* **Phase 2 (CPU):** extracts and filters instances (`GT ≤ 50%`), computes spatial/statistical metrics, and generates comparative tables, charts, and single-instance qualitative figures directly from the saved `.pkl` files.
-
 ---
 
 ## Repository Structure
@@ -139,28 +161,6 @@ xai-radiology-vqa/
     ├── 01_LIME.ipynb ... 08_DIME.ipynb
     └── Analisi_e_confronto.ipynb
 ```
-
----
-
-## Evaluation Methodology
-
-### Visual Consistency with Ground Truth
-
-| Metric | Description |
-| --- | --- |
-| **Precision** | Fraction of pixels selected by the method belonging to the Ground Truth |
-| **Recall** | Fraction of the Ground Truth covered by the explanation |
-| **IoU** | Ratio between the intersection and union of the selected and annotated regions |
-| **Coverage** | Fraction of the total image area selected by the method |
-
-Because native masks vary in size, methods with continuous visual scores are also compared at **equal selected area (`top-10%` of pixels)** against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
-
-### Statistical Comparisons and Multimodal Analysis
-
-* **Method comparison (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
-* **Answer correctness:** Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction between correct and incorrect predictions.
-* **Textual agreement:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens ($\ge 5$).
-* **Multimodal analysis and timings:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and per-instance execution time distributions.
 
 ---
 
