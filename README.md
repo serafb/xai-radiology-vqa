@@ -239,6 +239,32 @@ The main scripts allow automated execution of the two phases, while the notebook
 
 ---
 
+## Evaluation Methodology
+
+### Visual Consistency with Ground Truth
+
+The spatial evaluation compares the regions highlighted by the XAI methods against the reference clinical annotations.
+
+The main metrics include:
+
+| Metric | Description |
+| --- | --- |
+| **Precision** | Fraction of pixels selected by the method belonging to the Ground Truth |
+| **Recall** | Fraction of the Ground Truth covered by the explanation |
+| **IoU** | Ratio between the intersection and union of the selected and annotated regions |
+| **Coverage** | Fraction of the total image area selected by the method |
+
+Because the native masks of the methods cover different areas, the direct comparison among methods with a continuous visual score is also performed at **equal selected area (`top-10%` of pixels)** and compared against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
+
+### Statistical Comparisons and Multimodal Analysis
+
+* **Comparison between methods (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
+* **Analysis by answer correctness:** comparison between correct and incorrect predictions using the Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction.
+* **Agreement between textual attributions:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens.
+* **Multimodal analysis and timing:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and distribution of execution times per instance.
+
+---
+
 ## Installation
 
 ### Requirements
@@ -393,32 +419,6 @@ The `notebooks/` directory contains Jupyter notebooks originally created for **f
 * `Analisi_e_confronto.ipynb`: interactive version of the quantitative evaluation and comparison pipeline.
 
 For full, reproducible batch runs across the entire dataset (e.g., on GPU/HPC environments), the CLI scripts `01_run_xai.py` and `02_run_analysis.py` remain the recommended entry points.
-
----
-
-## Evaluation Methodology
-
-### Visual Consistency with Ground Truth
-
-The spatial evaluation compares the regions highlighted by the XAI methods against the reference clinical annotations.
-
-The main metrics include:
-
-| Metric | Description |
-| --- | --- |
-| **Precision** | Fraction of pixels selected by the method belonging to the Ground Truth |
-| **Recall** | Fraction of the Ground Truth covered by the explanation |
-| **IoU** | Ratio between the intersection and union of the selected and annotated regions |
-| **Coverage** | Fraction of the total image area selected by the method |
-
-Because the native masks of the methods cover different areas, the direct comparison among methods with a continuous visual score is also performed at **equal selected area (`top-10%` of pixels)** and compared against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
-
-### Statistical Comparisons and Multimodal Analysis
-
-* **Comparison between methods (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
-* **Analysis by answer correctness:** comparison between correct and incorrect predictions using the Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction.
-* **Agreement between textual attributions:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens.
-* **Multimodal analysis and timing:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and distribution of execution times per instance.
 
 ---
 
