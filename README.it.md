@@ -137,7 +137,7 @@ flowchart TD
     end
 
     subgraph Fase2["Fase 2: Analisi e Valutazione (CPU)"]
-        CLI2["02_run_analisi.py"]
+        CLI2["02_run_analysis.py"]
         EXT["Estrazione e Filtro<br/>(estrazione.py)"]
         CONF["Metriche e Confronto<br/>(confronto.py, metriche.py)"]
         VIS["Visualizzazione Istanza<br/>(visualizza_istanza.py)"]
@@ -197,7 +197,7 @@ Questa fase è progettata per essere eseguita su CPU, utilizzando gli output pre
 xai-radiology-vqa/
 │
 ├── 01_run_xai.py                  # CLI per la generazione delle spiegazioni XAI
-├── 02_run_analisi.py              # CLI per l'analisi quantitativa e la visualizzazione
+├── 02_run_analysis.py             # CLI per l'analisi quantitativa e la visualizzazione
 ├── requirements.txt               # Dipendenze Python
 ├── LICENSE                        # Licenza MIT
 ├── README.md                      # Documentazione del progetto (Inglese)
@@ -310,7 +310,7 @@ Consente di selezionare un singolo metodo oppure di eseguire tutti gli approcci 
 
 ```bash
 python 01_run_xai.py \
-    --metodo DIME \
+    --method DIME \
     --sample-index 3 \
     --output-dir ./output_pkl
 ```
@@ -321,7 +321,7 @@ Questa modalità permette di elaborare una specifica istanza del dataset ed è a
 
 ```bash
 python 01_run_xai.py \
-    --metodo tutti \
+    --method all \
     --start 0 \
     --end 77 \
     --output-dir ./output_pkl \
@@ -358,29 +358,29 @@ Per l'esecuzione interattiva sono inoltre disponibili notebook dedicati ai singo
 
 Una volta generati gli output XAI, la pipeline di analisi può essere eseguita senza ripetere le elaborazioni GPU.
 
-Lo script `02_run_analisi.py` si occupa dell'estrazione delle informazioni, del calcolo delle metriche, dei confronti statistici e della generazione delle tabelle e delle figure.
+Lo script `02_run_analysis.py` si occupa dell'estrazione delle informazioni, del calcolo delle metriche, dei confronti statistici e della generazione delle tabelle e delle figure.
 
 #### Esecuzione completa
 
 ```bash
-python 02_run_analisi.py \
-    --cartella-pkl ./output_pkl \
-    --output-dir ./risultati \
-    --istanza-esempio 3
+python 02_run_analysis.py \
+    --pkl-dir ./output_pkl \
+    --output-dir ./results \
+    --example-instance 3
 ```
 
-Il parametro `--istanza-esempio` identifica l'istanza utilizzata per generare le visualizzazioni qualitative dei metodi XAI. I risultati vengono salvati in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`) e `figure_singoli_metodi/` (`.png`, `.pdf`).
+Il parametro `--example-instance` identifica l'istanza utilizzata per generare le visualizzazioni qualitative dei metodi XAI. I risultati vengono salvati in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`) e `figure_singoli_metodi/` (`.png`, `.pdf`).
 
 #### Visualizzazione di una singola istanza (anche con un solo metodo)
 
 Se è stato eseguito solo un sottoinsieme dei metodi (o un singolo metodo) su una specifica istanza, è possibile generare direttamente le relative figure qualitative senza eseguire l'analisi comparativa completa:
 
 ```bash
-python 02_run_analisi.py \
-    --cartella-pkl ./output_pkl \
-    --output-dir ./risultati \
-    --istanza-esempio 3 \
-    --solo-istanza
+python 02_run_analysis.py \
+    --pkl-dir ./output_pkl \
+    --output-dir ./results \
+    --example-instance 3 \
+    --single-instance
 ```
 
 ---
@@ -392,7 +392,7 @@ La directory `notebooks/` raccoglie i notebook Jupyter impiegati durante la fase
 * `01_LIME.ipynb` – `08_DIME.ipynb`: notebook dedicati a ciascuno degli otto metodi XAI, utilizzabili come esempi interattivi per esplorare il funzionamento dei singoli approcci, eseguire test rapidi su singole istanze e ispezionare gli output intermedi.
 * `Analisi_e_confronto.ipynb`: versione interattiva della pipeline di valutazione quantitativa e confronto tra metodi.
 
-Per l'esecuzione completa e riproducibile sull'intero dataset (in particolare in ambienti GPU/HPC), gli script CLI `01_run_xai.py` e `02_run_analisi.py` costituiscono il punto di ingresso consigliato.
+Per l'esecuzione completa e riproducibile sull'intero dataset (in particolare in ambienti GPU/HPC), gli script CLI `01_run_xai.py` e `02_run_analysis.py` costituiscono il punto di ingresso consigliato.
 
 ---
 

@@ -137,7 +137,7 @@ flowchart TD
     end
 
     subgraph Phase2["Phase 2: Analysis & Evaluation (CPU)"]
-        CLI2["02_run_analisi.py"]
+        CLI2["02_run_analysis.py"]
         EXT["Extraction & Filtering<br/>(estrazione.py)"]
         CONF["Metrics & Comparison<br/>(confronto.py, metriche.py)"]
         VIS["Instance Visualization<br/>(visualizza_istanza.py)"]
@@ -197,7 +197,7 @@ This phase is designed to run on CPU, using the previously generated outputs.
 xai-radiology-vqa/
 │
 ├── 01_run_xai.py                  # CLI for XAI explanation generation
-├── 02_run_analisi.py              # CLI for quantitative analysis and visualization
+├── 02_run_analysis.py             # CLI for quantitative analysis and visualization
 ├── requirements.txt               # Python dependencies
 ├── LICENSE                        # MIT License
 ├── README.md                      # Project documentation (English)
@@ -310,7 +310,7 @@ It allows selecting a single method or running all implemented approaches.
 
 ```bash
 python 01_run_xai.py \
-    --metodo DIME \
+    --method DIME \
     --sample-index 3 \
     --output-dir ./output_pkl
 ```
@@ -321,7 +321,7 @@ This mode processes a specific dataset instance and is also suitable for distrib
 
 ```bash
 python 01_run_xai.py \
-    --metodo tutti \
+    --method all \
     --start 0 \
     --end 77 \
     --output-dir ./output_pkl \
@@ -358,29 +358,29 @@ Dedicated notebooks for individual methods are also available in the `notebooks/
 
 Once the XAI outputs are generated, the analysis pipeline can be executed without repeating GPU computations.
 
-The `02_run_analisi.py` script handles information extraction, metric calculation, statistical comparisons, and the generation of tables and figures.
+The `02_run_analysis.py` script handles information extraction, metric calculation, statistical comparisons, and the generation of tables and figures.
 
 #### Full execution
 
 ```bash
-python 02_run_analisi.py \
-    --cartella-pkl ./output_pkl \
-    --output-dir ./risultati \
-    --istanza-esempio 3
+python 02_run_analysis.py \
+    --pkl-dir ./output_pkl \
+    --output-dir ./results \
+    --example-instance 3
 ```
 
-The `--istanza-esempio` parameter identifies the instance used to generate qualitative visualizations of the XAI methods. Results are saved in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`), and `figure_singoli_metodi/` (`.png`, `.pdf`).
+The `--example-instance` parameter identifies the instance used to generate qualitative visualizations of the XAI methods. Results are saved in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`), and `figure_singoli_metodi/` (`.png`, `.pdf`).
 
 #### Visualizing a single instance (even with a single method)
 
 If only a subset of methods (or a single method) has been run on a specific instance, you can generate its qualitative figures directly without running the full comparative analysis:
 
 ```bash
-python 02_run_analisi.py \
-    --cartella-pkl ./output_pkl \
-    --output-dir ./risultati \
-    --istanza-esempio 3 \
-    --solo-istanza
+python 02_run_analysis.py \
+    --pkl-dir ./output_pkl \
+    --output-dir ./results \
+    --example-instance 3 \
+    --single-instance
 ```
 
 ---
@@ -392,7 +392,7 @@ The `notebooks/` directory contains Jupyter notebooks originally created for **f
 * `01_LIME.ipynb` – `08_DIME.ipynb`: standalone notebooks dedicated to each of the eight XAI methods, useful as interactive examples to inspect the implementation, test a single method on individual instances, and visualize intermediate outputs.
 * `Analisi_e_confronto.ipynb`: interactive version of the quantitative evaluation and comparison pipeline.
 
-For full, reproducible batch runs across the entire dataset (e.g., on GPU/HPC environments), the CLI scripts `01_run_xai.py` and `02_run_analisi.py` remain the recommended entry points.
+For full, reproducible batch runs across the entire dataset (e.g., on GPU/HPC environments), the CLI scripts `01_run_xai.py` and `02_run_analysis.py` remain the recommended entry points.
 
 ---
 
