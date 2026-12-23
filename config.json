@@ -1,0 +1,87 @@
+{
+  "dataset": {
+    "source": "https://raw.githubusercontent.com/serafb/RadiologyMC-dataset/refs/heads/main/labelled/annotation_radiology_1rx/annotation_radiologymc_1rx.json",
+    "n_instances": 78,
+    "start": 0,
+    "end": 77
+  },
+  "model": {
+    "model_id": "google/medgemma-4b-it",
+    "cache_dir": "./hf_cache",
+    "torch_dtype": "bfloat16"
+  },
+  "execution": {
+    "method": "all",
+    "output_dir": "./output_pkl",
+    "seed": 42,
+    "skip_existing": true
+  },
+  "analysis": {
+    "pkl_dir": "./output_pkl",
+    "output_dir": "./results",
+    "gt_threshold": 0.50,
+    "top_q": 0.10,
+    "example_instance": 3
+  },
+  "methods": {
+    "LIME": {
+      "num_samples_vis": 1000,
+      "num_samples_txt": 5000,
+      "n_segments": 50,
+      "compactness": 10.0,
+      "sigma": 0.0,
+      "num_features_vis": 3,
+      "num_features_txt": 10
+    },
+    "Anchors": {
+      "n_segments": 50,
+      "compactness": 10.0,
+      "sigma": 0.0,
+      "threshold_vis": 0.90,
+      "threshold_txt": 0.95,
+      "delta": 0.10,
+      "tau": 0.15,
+      "min_samples_start": 100,
+      "batch_size": 100,
+      "beam_size": 1,
+      "p_sample": 0.50,
+      "coverage_samples": 10000,
+      "max_anchor_size": 3
+    },
+    "MMCE": {
+      "n_segments": 50,
+      "compactness": 10.0,
+      "sigma": 0.0
+    },
+    "SHAP": {
+      "n_segments": 50,
+      "compactness": 10.0,
+      "sigma": 0.0,
+      "num_samples_visual": 1000,
+      "num_samples_text": 50,
+      "top_n": 5
+    },
+    "MultiSHAP": {
+      "num_grid_blocks": 7,
+      "n_samples": 1000
+    },
+    "MM-SHAP": {
+      "n_segments": 50,
+      "compactness": 10.0,
+      "sigma": 0.0,
+      "n_samples": 1000
+    },
+    "RISE": {
+      "n_masks": 5000,
+      "grid_size": 8,
+      "p1": 0.5,
+      "steps": 30,
+      "top_k": 10
+    },
+    "DIME": {
+      "n_global": 50,
+      "perturbations": 1000,
+      "n_slic_segments": 50
+    }
+  }
+}
