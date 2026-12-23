@@ -100,7 +100,7 @@ La pipeline è suddivisa in due fasi indipendenti per separare la generazione de
 flowchart TD
     subgraph Input["Dati e Modello"]
         D[("Dataset RadiologyMC<br/>(dataset.py)")]
-        M["MedGemma-4b-it<br/>(model.py)"]
+        M["MedGemma&#8209;4b&#8209;it<br/>(model.py)"]
     end
 
     subgraph Fase1["Fase 1: Generazione Spiegazioni (GPU / HPC)"]
@@ -111,20 +111,20 @@ flowchart TD
     end
 
     subgraph Storage["Output Intermedi"]
-        PKL[/"Spiegazioni (.pkl)<br/>Tempi (.csv)"/]
+        PKL[/"Spiegazioni&nbsp;(.pkl)<br/>Tempi&nbsp;(.csv)"/]
     end
 
     subgraph Fase2["Fase 2: Analisi e Valutazione (CPU)"]
         CLI2["02_run_analysis.py"]
-        EXT["Estrazione e Filtro<br/>(extraction.py)"]
-        CONF["Metriche e Confronto<br/>(comparison.py, metrics.py)"]
-        VIS["Visualizzazione Istanza<br/>(visualize_instance.py)"]
+        EXT["Estrazione&nbsp;e&nbsp;Filtro<br/>(extraction.py)"]
+        CONF["Metriche&nbsp;e&nbsp;Confronto<br/>(comparison.py,&nbsp;metrics.py)"]
+        VIS["Visualizzazione&nbsp;Istanza<br/>(visualize_instance.py)"]
     end
 
     subgraph Output["Risultati Finali"]
-        TAB[/"Tabelle Comparative<br/>(.csv)"/]
-        CHART[/"Grafici di Confronto<br/>(.png, .pdf)"/]
-        FIG[/"Figure Qualitative<br/>(.png, .pdf)"/]
+        TAB[/"Tabelle&nbsp;Comparative<br/>(.csv)"/]
+        CHART[/"Grafici&nbsp;di&nbsp;Confronto<br/>(.png,&nbsp;.pdf)"/]
+        FIG[/"Figure&nbsp;Qualitative<br/>(.png,&nbsp;.pdf)"/]
     end
 
     D --> CLI1

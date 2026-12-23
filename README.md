@@ -100,7 +100,7 @@ The pipeline is split into two independent phases to decouple GPU-intensive expl
 flowchart TD
     subgraph Input["Data & Model"]
         D[("RadiologyMC Dataset<br/>(dataset.py)")]
-        M["MedGemma-4b-it<br/>(model.py)"]
+        M["MedGemma&#8209;4b&#8209;it<br/>(model.py)"]
     end
 
     subgraph Phase1["Phase 1: Explanation Generation (GPU / HPC)"]
@@ -111,20 +111,20 @@ flowchart TD
     end
 
     subgraph Storage["Intermediate Outputs"]
-        PKL[/"Explanations (.pkl)<br/>Timings (.csv)"/]
+        PKL[/"Explanations&nbsp;(.pkl)<br/>Timings&nbsp;(.csv)"/]
     end
 
     subgraph Phase2["Phase 2: Analysis & Evaluation (CPU)"]
         CLI2["02_run_analysis.py"]
-        EXT["Extraction & Filtering<br/>(extraction.py)"]
-        CONF["Metrics & Comparison<br/>(comparison.py, metrics.py)"]
-        VIS["Instance Visualization<br/>(visualize_instance.py)"]
+        EXT["Extraction&nbsp;&&nbsp;Filtering<br/>(extraction.py)"]
+        CONF["Metrics&nbsp;&&nbsp;Comparison<br/>(comparison.py,&nbsp;metrics.py)"]
+        VIS["Instance&nbsp;Visualization<br/>(visualize_instance.py)"]
     end
 
     subgraph Output["Final Results"]
-        TAB[/"Comparative Tables<br/>(.csv)"/]
-        CHART[/"Comparison Charts<br/>(.png, .pdf)"/]
-        FIG[/"Qualitative Figures<br/>(.png, .pdf)"/]
+        TAB[/"Comparative&nbsp;Tables<br/>(.csv)"/]
+        CHART[/"Comparison&nbsp;Charts<br/>(.png,&nbsp;.pdf)"/]
+        FIG[/"Qualitative&nbsp;Figures<br/>(.png,&nbsp;.pdf)"/]
     end
 
     D --> CLI1
