@@ -96,7 +96,7 @@ The pipeline is split into two independent phases to decouple GPU-intensive expl
 * **Phase 2 (CPU):** extracts and filters instances (`GT ≤ 50%`), computes spatial/statistical metrics, and generates comparative tables, charts, and single-instance qualitative figures directly from the saved `.pkl` files.
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false, "padding": 16}}}%%
+%%{init: {"flowchart": {"htmlLabels": false, "wrappingWidth": 400, "padding": 18, "nodeSpacing": 40}}}%%
 flowchart TD
     subgraph Input["Data & Model"]
         D[("RadiologyMC Dataset<br/>(dataset.py)")]
