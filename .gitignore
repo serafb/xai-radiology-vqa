@@ -21,6 +21,7 @@ venv/
 # Local cache and generated outputs
 hf_cache/
 output_pkl/
+results/
 risultati/
 
 # OS
