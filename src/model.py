@@ -1,4 +1,4 @@
-"""Wrapper per MedGemma-4b-it e calcolo delle probabilità sulle opzioni multiple-choice."""
+"""Wrapper for MedGemma-4b-it and probability computation over multiple-choice options."""
 
 import os
 from typing import Sequence
@@ -10,15 +10,15 @@ import torch.nn.functional as F
 from PIL import Image
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-MODEL_ID_DEFAULT = "google/medgemma-4b-it"
+DEFAULT_MODEL_ID = "google/medgemma-4b-it"
 
 
 class MedGemmaVQA:
-    """Interfaccia unificata per l'inferenza probabilistica di MedGemma-4b-it."""
+    """Unified interface for probabilistic VQA inference with MedGemma-4b-it."""
 
     def __init__(
         self,
-        model_id: str = MODEL_ID_DEFAULT,
+        model_id: str = DEFAULT_MODEL_ID,
         cache_dir: str | None = None,
         hf_token: str | None = None,
         torch_dtype: torch.dtype | str = torch.bfloat16,
@@ -50,20 +50,20 @@ class MedGemmaVQA:
         return self.model.device
 
     @torch.inference_mode()
-    def probabilita_opzioni(
+    def option_probabilities(
         self,
-        immagine_pil: Image.Image,
-        domanda: str,
-        opzioni: Sequence[str],
+        image_pil: Image.Image,
+        question: str,
+        options: Sequence[str],
     ) -> np.ndarray:
-        """Calcola la distribuzione di probabilità normalizzata (softmax sulle log-likelihood)
-        sulle opzioni di risposta per la coppia (immagine, domanda)."""
-        opzioni_str = "\n- ".join(opzioni)
+        """Compute the normalized probability distribution (softmax over log-likelihoods)
+        across candidate answer options for the given (image, question) pair."""
+        options_str = "\n- ".join(options)
         user_prompt = (
             "You are given a X-ray image.\n"
             "Answer the following multiple-choice question based ONLY on the image.\n\n"
-            f"Question:\n{domanda}\n\n"
-            f"Options:\n- {opzioni_str}\n\n"
+            f"Question:\n{question}\n\n"
+            f"Options:\n- {options_str}\n\n"
             "IMPORTANT:\n"
             "- Respond with EXACTLY one of the option texts above.\n"
             "- Do NOT add any explanation or additional text.\n\n"
@@ -79,7 +79,7 @@ class MedGemmaVQA:
                 "role": "user",
                 "content": [
                     {"type": "text", "text": user_prompt},
-                    {"type": "image", "image": immagine_pil},
+                    {"type": "image", "image": image_pil},
                 ],
             },
         ]
@@ -99,7 +99,7 @@ class MedGemmaVQA:
         base_len = base_ids.shape[1]
 
         scores = []
-        for opt in opzioni:
+        for opt in options:
             opt_ids = tok(" " + opt, add_special_tokens=False, return_tensors="pt").input_ids.to(self.device)
             full_ids = torch.cat([base_ids, opt_ids], dim=1)
             full_attn = torch.cat([base_attn, torch.ones_like(opt_ids, device=self.device)], dim=1)
@@ -124,27 +124,27 @@ class MedGemmaVQA:
         probs /= probs.sum()
         return probs.astype(np.float32)
 
-    def costruisci_global_inputs(
+    def build_global_inputs(
         self,
         sample_index: int,
-        immagine_pil: Image.Image,
-        domanda: str,
-        opzioni: list[str],
+        image_pil: Image.Image,
+        question: str,
+        options: list[str],
         gt: str,
-        box_pixel: list[list[float]],
+        boxes_px: list[list[float]],
         probs0: np.ndarray | None = None,
     ) -> dict:
-        """Crea il dizionario standard `global_inputs` condiviso da tutti gli 8 metodi."""
+        """Build the standard `global_inputs` dictionary shared across all 8 XAI methods."""
         if probs0 is None:
-            probs0 = self.probabilita_opzioni(immagine_pil, domanda, opzioni)
+            probs0 = self.option_probabilities(image_pil, question, options)
         return {
-            "image_np": np.array(immagine_pil),
-            "question": domanda,
-            "options": list(opzioni),
+            "image_np": np.array(image_pil),
+            "question": question,
+            "options": list(options),
             "pred_idx": int(np.argmax(probs0)),
-            "sample_visual_locations": box_pixel,
+            "sample_visual_locations": boxes_px,
             "gt": gt,
-            "gt_idx": opzioni.index(gt),
+            "gt_idx": options.index(gt),
             "probs0": np.asarray(probs0, dtype=np.float32),
             "sample_index": int(sample_index),
         }
