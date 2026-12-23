@@ -22,7 +22,6 @@ venv/
 hf_cache/
 output_pkl/
 results/
-risultati/
 
 # OS
 .DS_Store
