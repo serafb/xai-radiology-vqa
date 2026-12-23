@@ -68,25 +68,29 @@ Le estensioni multimodali comprendono l'analisi di ablazione individuale e congi
 
 ### Coerenza visuale con la Ground Truth
 
-| Metrica | Descrizione |
-| --- | --- |
-| **Precision** | Frazione dei pixel selezionati dal metodo appartenenti alla Ground Truth |
-| **Recall** | Frazione della Ground Truth coperta dalla spiegazione |
-| **IoU** | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
-| **Coverage** | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
+Indicando con $M$ l'insieme dei pixel selezionati dal metodo XAI, con $G$ l'unione dei pixel della Ground Truth e con $\Omega$ l'insieme dei pixel dell'immagine:
+
+| Metrica | Formula | Descrizione |
+| --- | :---: | --- |
+| **Precision** | $\frac{\lvert M \cap G \rvert}{\lvert M \rvert}$ | Frazione dei pixel selezionati dal metodo appartenenti alla Ground Truth |
+| **Recall** | $\frac{\lvert M \cap G \rvert}{\lvert G \rvert}$ | Frazione della Ground Truth coperta dalla spiegazione |
+| **IoU** | $\frac{\lvert M \cap G \rvert}{\lvert M \cup G \rvert}$ | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
+| **Coverage** | $\frac{\lvert M \rvert}{\lvert \Omega \rvert}$ | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
 
 Poiché le maschere native coprono aree differenti, i metodi con score visuale continuo sono confrontati anche **a parità di area selezionata (`top-10%` dei pixel)** rispetto al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
 
 ### Confronti statistici e analisi multimodale
 
-* **Confronto tra metodi (`top-10%`):** test appaiato di Wilcoxon con correlazione rango-biseriale e correzione sequenziale di Holm.
-* **Correttezza della risposta:** test U di Mann–Whitney ($\delta$ di Cliff), test esatto di Fisher per le proporzioni e correzione di Holm tra predizioni corrette ed errate.
-* **Accordo testuale:** normalizzazione per istanza e correlazione di rango di Spearman ($\bar{\rho}$) sui token comuni ($\ge 5$).
-* **Analisi multimodale e tempi:** aggregazione delle grandezze native (quote MM-SHAP, ablazioni LIME/SHAP, controfattuali MMCE, ablazione RISE, interazioni MultiSHAP/DIME) e distribuzione dei tempi di esecuzione per istanza.
+* **Confronto tra metodi (`top-10%`):** confronti appaiati tra i sei metodi a score continuo mediante test dei ranghi con segno di Wilcoxon, correlazione rango-biseriale (dimensione dell'effetto) e correzione sequenziale di Holm per confronti multipli.
+* **Correttezza della risposta:** confronto tra predizioni corrette ed errate mediante test U di Mann–Whitney a due code ($\delta$ di Cliff) sulle metriche spaziali e test esatto di Fisher sulla disponibilità di maschere non vuote, con correzione di Holm; l'incertezza è stimata con intervalli di confidenza al 95% di Wilson (proporzioni) e bootstrap (5.000 ricampionamenti).
+* **Accordo spaziale e testuale tra metodi:** IoU a coppie tra le maschere visuali di metodi diversi (al netto del riferimento casuale) e correlazione di rango di Spearman ($\bar{\rho}$) per istanza sui token comuni della domanda ($\ge 5$ parole condivise), così da confrontare gli ordinamenti senza mescolare scale diverse.
+* **Analisi multimodale e tempi:** le grandezze multimodali sono analizzate nelle rispettive scale native (quote MM-SHAP, effetti di ablazione LIME/SHAP, tassi di flip visuale vs. testuale MMCE, ablazione top-10% RISE, interazioni MultiSHAP/DIME), insieme alle distribuzioni dei tempi di esecuzione per istanza.
 
 ---
 
 ## Architettura del framework
+
+La pipeline è suddivisa in due fasi indipendenti per separare la generazione delle spiegazioni su GPU dall'analisi quantitativa e visualizzazione su CPU:
 
 * **Fase 1 (GPU / HPC):** carica il dataset e MedGemma-4b-it, esegue i metodi XAI selezionati e serializza le spiegazioni (`.pkl`) e i tempi di esecuzione (`.csv`).
 * **Fase 2 (CPU):** estrae e filtra le istanze (`GT ≤ 50%`), calcola metriche spaziali e test statistici e genera tabelle, grafici comparativi e figure qualitative direttamente dai `.pkl`.

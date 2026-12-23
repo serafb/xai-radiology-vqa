@@ -68,25 +68,29 @@ The custom multimodal extensions consist of individual and joint visual/textual 
 
 ### Visual Consistency with Ground Truth
 
-| Metric | Description |
-| --- | --- |
-| **Precision** | Fraction of pixels selected by the method belonging to the Ground Truth |
-| **Recall** | Fraction of the Ground Truth covered by the explanation |
-| **IoU** | Ratio between the intersection and union of the selected and annotated regions |
-| **Coverage** | Fraction of the total image area selected by the method |
+Let $M$ be the set of pixels selected by the XAI method, $G$ the union of Ground Truth pixels, and $\Omega$ the set of all image pixels:
+
+| Metric | Formula | Description |
+| --- | :---: | --- |
+| **Precision** | $\frac{\lvert M \cap G \rvert}{\lvert M \rvert}$ | Fraction of pixels selected by the method belonging to the Ground Truth |
+| **Recall** | $\frac{\lvert M \cap G \rvert}{\lvert G \rvert}$ | Fraction of the Ground Truth covered by the explanation |
+| **IoU** | $\frac{\lvert M \cap G \rvert}{\lvert M \cup G \rvert}$ | Ratio between the intersection and union of the selected and annotated regions |
+| **Coverage** | $\frac{\lvert M \rvert}{\lvert \Omega \rvert}$ | Fraction of the total image area selected by the method |
 
 Because native masks vary in size, methods with continuous visual scores are also compared at **equal selected area (`top-10%` of pixels)** against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
 
 ### Statistical Comparisons and Multimodal Analysis
 
-* **Method comparison (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
-* **Answer correctness:** Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction between correct and incorrect predictions.
-* **Textual agreement:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens ($\ge 5$).
-* **Multimodal analysis and timings:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and per-instance execution time distributions.
+* **Method comparison (`top-10%`):** pairwise comparisons among the six continuous-score methods using the paired Wilcoxon signed-rank test, rank-biserial correlation (effect size), and sequential Holm correction for multiple testing.
+* **Answer correctness:** comparison between correct and incorrect predictions via the two-sided Mann–Whitney U test (Cliff's $\delta$) on spatial metrics and Fisher's exact test on non-empty mask rates, with Holm correction; uncertainty is quantified with 95% Wilson (proportions) and 95% bootstrap (5,000 resamples) confidence intervals.
+* **Cross-method spatial and textual agreement:** pairwise IoU (excess over random baseline) between visual masks of different methods, and per-instance Spearman's rank correlation ($\bar{\rho}$) on common question tokens ($\ge 5$ shared terms) to compare textual rankings across incompatible scales.
+* **Multimodal analysis and timings:** multimodal quantities are evaluated on their native scales (MM-SHAP modality shares, LIME/SHAP ablation effects, MMCE visual vs. textual flip rates, RISE top-10% ablation, MultiSHAP/DIME interactions), alongside per-instance execution time distributions.
 
 ---
 
 ## Framework Architecture
+
+The pipeline is split into two independent phases to decouple GPU-intensive explanation generation from CPU-based analysis and visualization:
 
 * **Phase 1 (GPU / HPC):** loads dataset and MedGemma-4b-it, executes the selected XAI method(s), and serializes per-instance explanations (`.pkl`) and execution timings (`.csv`).
 * **Phase 2 (CPU):** extracts and filters instances (`GT ≤ 50%`), computes spatial/statistical metrics, and generates comparative tables, charts, and single-instance qualitative figures directly from the saved `.pkl` files.
