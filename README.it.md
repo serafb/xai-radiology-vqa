@@ -105,7 +105,7 @@ flowchart TD
 
     subgraph Fase1["Fase 1: Generazione Spiegazioni (GPU / HPC)"]
         DL["Dataset&nbsp;Loader<br/>(dataset.py)"]
-        MW["Wrapper&nbsp;VQA<br/>(model.py)"]
+        MW["Inferenza&nbsp;Modello<br/>(model.py)"]
         CLI1["01_run_xai.py"]
         subgraph XAI["XAI_Methods"]
             METHODS["•&nbsp;lime_xai.py<br/>•&nbsp;anchors_xai.py<br/>•&nbsp;mmce_xai.py<br/>•&nbsp;shap_xai.py<br/>•&nbsp;multishap_xai.py<br/>•&nbsp;mmshap_xai.py<br/>•&nbsp;rise_xai.py<br/>•&nbsp;dime_xai.py"]
