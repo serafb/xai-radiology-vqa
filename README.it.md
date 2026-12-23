@@ -17,7 +17,7 @@ L'architettura separa la generazione delle spiegazioni su GPU/HPC dalla valutazi
 
 ### Modello Vision-Language
 
-Gli esperimenti utilizzano **MedGemma-4b-it** ([google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)), modello Vision-Language medico della famiglia MedGemma di Google, interrogato su quesiti VQA radiologici a risposta multipla tramite un wrapper probabilistico dedicato (`src/modello.py`). I pesi del modello non sono inclusi nel repository e vengono scaricati automaticamente da Hugging Face Hub alla prima esecuzione (con cache locale via `--cache-dir` o `HF_HOME`) mediante un `HF_TOKEN` autorizzato.
+Gli esperimenti utilizzano **MedGemma-4b-it** ([google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)), modello Vision-Language medico della famiglia MedGemma di Google, interrogato su quesiti VQA radiologici a risposta multipla tramite un wrapper probabilistico dedicato (`src/model.py`). I pesi del modello non sono inclusi nel repository e vengono scaricati automaticamente da Hugging Face Hub alla prima esecuzione (con cache locale via `--cache-dir` o `HF_HOME`) mediante un `HF_TOKEN` autorizzato.
 
 ### Dataset RadiologyMC
 
@@ -100,7 +100,7 @@ La pipeline è suddivisa in due fasi indipendenti per separare la generazione de
 flowchart TD
     subgraph Input["Dati e Modello"]
         D[("Dataset RadiologyMC<br/>(dataset.py)")]
-        M["MedGemma-4b-it<br/>(modello.py)"]
+        M["MedGemma-4b-it<br/>(model.py)"]
     end
 
     subgraph Fase1["Fase 1: Generazione Spiegazioni (GPU / HPC)"]
@@ -116,9 +116,9 @@ flowchart TD
 
     subgraph Fase2["Fase 2: Analisi e Valutazione (CPU)"]
         CLI2["02_run_analysis.py"]
-        EXT["Estrazione e Filtro<br/>(estrazione.py)"]
-        CONF["Metriche e Confronto<br/>(confronto.py, metriche.py)"]
-        VIS["Visualizzazione Istanza<br/>(visualizza_istanza.py)"]
+        EXT["Estrazione e Filtro<br/>(extraction.py)"]
+        CONF["Metriche e Confronto<br/>(comparison.py, metrics.py)"]
+        VIS["Visualizzazione Istanza<br/>(visualize_instance.py)"]
     end
 
     subgraph Output["Risultati Finali"]
@@ -149,6 +149,7 @@ xai-radiology-vqa/
 │
 ├── 01_run_xai.py                  # CLI per la generazione delle spiegazioni XAI (GPU / HPC)
 ├── 02_run_analysis.py             # CLI per analisi quantitativa e visualizzazione (CPU)
+├── config.json                    # Parametri sperimentali centralizzati (modello, analisi, 8 metodi)
 ├── requirements.txt               # Dipendenze Python
 ├── LICENSE                        # Licenza MIT
 ├── README.md                      # Documentazione (Inglese)
@@ -156,9 +157,23 @@ xai-radiology-vqa/
 │
 ├── src/
 │   ├── dataset.py                 # Caricamento RadiologyMC e maschere GT
-│   ├── modello.py                 # Wrapper probabilistico VQA per MedGemma-4b-it
-│   ├── metodi/                    # Implementazioni degli 8 metodi XAI
-│   └── analisi/                   # Estrazione, metriche, confronto statistico, visualizzazione
+│   ├── model.py                   # Wrapper probabilistico VQA per MedGemma-4b-it
+│   │
+│   ├── methods/                   # Implementazioni degli 8 metodi XAI
+│   │   ├── lime_xai.py
+│   │   ├── anchors_xai.py
+│   │   ├── mmce_xai.py
+│   │   ├── shap_xai.py
+│   │   ├── multishap_xai.py
+│   │   ├── mmshap_xai.py
+│   │   ├── rise_xai.py
+│   │   └── dime_xai.py
+│   │
+│   └── analysis/                  # Moduli di valutazione e visualizzazione
+│       ├── extraction.py          # Estrazione e filtro degli output
+│       ├── metrics.py             # Metriche spaziali e test statistici
+│       ├── comparison.py          # Analisi comparativa, tabelle e grafici
+│       └── visualize_instance.py  # Figure qualitative su singola istanza
 │
 └── notebooks/
     ├── 01_LIME.ipynb ... 08_DIME.ipynb
@@ -190,18 +205,18 @@ export HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
 
 ## Utilizzo
 
+Entrambi gli script CLI supportano un file di configurazione JSON centralizzato (`--config config.json`) con i parametri di dataset, modello, analisi e di ciascun metodo XAI. Eventuali flag passati da riga di comando sovrascrivono i valori di `config.json`.
+
 ### 1. Generazione delle spiegazioni XAI (GPU / HPC)
 
-Esecuzione di un singolo metodo su una singola istanza (adatta anche a SLURM array job):
+Esecuzione tramite `config.json` (con eventuale override su singolo metodo/istanza, adatto a SLURM array job):
 
 ```bash
-python 01_run_xai.py \
-    --method DIME \
-    --sample-index 3 \
-    --output-dir ./output_pkl
+python 01_run_xai.py --config config.json
+python 01_run_xai.py --config config.json --method DIME --sample-index 3
 ```
 
-Esecuzione di tutti gli otto metodi sull'intero dataset (saltando gli output già presenti):
+Oppure direttamente da riga di comando:
 
 ```bash
 python 01_run_xai.py \
@@ -216,16 +231,17 @@ Gli output vengono salvati in sottocartelle dedicate (`01-LIME/` … `08-DIME/`)
 
 ### 2. Analisi quantitativa e visualizzazione (CPU)
 
-Esecuzione completa con generazione delle figure qualitative su `--example-instance`:
+Esecuzione completa tramite `config.json` (oppure con flag espliciti):
 
 ```bash
+python 02_run_analysis.py --config config.json
 python 02_run_analysis.py \
     --pkl-dir ./output_pkl \
     --output-dir ./results \
     --example-instance 3
 ```
 
-I risultati vengono salvati in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`) e `figure_singoli_metodi/` (`.png`, `.pdf`).
+I risultati vengono salvati in `tables/` (`.csv`), `charts/` (`.png`, `.pdf`) e `single_method_figures/` (`.png`, `.pdf`).
 
 Per visualizzare una singola istanza quando è stato eseguito solo un metodo (o un sottoinsieme):
 
