@@ -5,32 +5,11 @@
 ### Implementation and Comparative Evaluation of XAI Methods for Vision-Language Models
 
 > **Master's Thesis Project in Computer Engineering**\
-> Università degli Studi di Napoli Federico II\
-> Scuola Politecnica e delle Scienze di Base
+> University of Naples Federico II — Polytechnic and Basic Sciences School
 
-A modular framework developed in **Python** for the application and comparative evaluation of **eight Explainable Artificial Intelligence (XAI) methods** on the **MedGemma-4b-it** Vision-Language model, in the context of radiological *Visual Question Answering* (VQA).
+A modular **Python** framework for applying and comparatively evaluating **eight Explainable Artificial Intelligence (XAI) methods** on the **MedGemma-4b-it** Vision-Language model in radiological *Visual Question Answering* (VQA).
 
-The project includes the generation of visual, textual, and multimodal explanations, the evaluation of their consistency with clinically relevant regions annotated in the **RadiologyMC** dataset, and the quantitative analysis of explanation properties, including their relationship with the correctness of the model's answers.
-
-The architecture separates the explanation generation phase, which requires GPU resources, from the subsequent analysis and comparison phase, which can be executed on CPU.
-
----
-
-## Project Objectives
-
-The framework was developed to analyze and compare the behavior of different XAI approaches applied to a multimodal model in the radiological domain.
-
-The experimental evaluation considers several complementary perspectives:
-
-* **Spatial consistency with Ground Truth:** comparison between the regions highlighted by XAI methods and reference clinical annotations using Precision, Recall, Intersection over Union (IoU), and Coverage.
-* **Answer correctness:** analysis of explanation properties by distinguishing between correct and incorrect predictions.
-* **Comparison between visual explanations:** evaluation of the spatial overlap between regions identified by different methods.
-* **Agreement between textual attributions:** comparison of importance rankings assigned to question terms.
-* **Multimodal analysis:** study of the contributions of visual and textual components and their interactions.
-* **Sensitivity to perturbations:** analysis of prediction variations following the modification or removal of specific input components.
-* **Computational cost:** analysis of the execution times observed during explanation generation.
-
-Since the considered methods produce explanations with different structures and meanings, the comparison is carried out on genuinely common and comparable properties, preserving the specific characteristics of each approach.
+The architecture decouples GPU/HPC explanation generation from CPU-based quantitative evaluation, statistical comparison, and qualitative visualization against clinical Ground Truth annotations from **RadiologyMC**.
 
 ---
 
@@ -38,49 +17,22 @@ Since the considered methods produce explanations with different structures and 
 
 ### Vision-Language Model
 
-The experiments use **MedGemma-4b-it**, a multimodal model from Google's MedGemma family specialized in processing medical content.
-
-The model is employed in the radiological *Visual Question Answering* task, taking an image and a multiple-choice question as input.
-
-The framework includes a dedicated wrapper (`src/modello.py`) for managing the model and computing the probabilities associated with the answer options. The model weights are not stored in this repository: they are downloaded automatically from Hugging Face Hub on first execution (cached locally via `--cache-dir` or `HF_HOME`) using an authorized `HF_TOKEN`.
-
-**Hugging Face Model:** [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)
+Experiments use **MedGemma-4b-it** ([google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)), a medical Vision-Language model from Google's MedGemma family, queried on multiple-choice radiological VQA tasks via a dedicated probabilistic wrapper (`src/modello.py`). Model weights are not bundled in this repository and are downloaded automatically from Hugging Face Hub on first run (cached locally via `--cache-dir` or `HF_HOME`) using an authorized `HF_TOKEN`.
 
 ### RadiologyMC Dataset
 
-The evaluation uses **RadiologyMC**, an experimental dataset built from radiological quizzes on *Radiology Masterclass*.
+Evaluation is performed on **RadiologyMC** ([serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)), built from *Radiology Masterclass* quizzes across four macro-areas (*Chest X-ray*, *Abdominal X-ray*, *CT Brain*, *Trauma X-ray*) with expert-annotated Ground Truth (GT) bounding boxes:
 
-Instances include:
+* **Initial sample:** 78 annotated instances across 11 quiz categories.
+* **Evaluated sample:** 64 instances (excluding 14 instances whose GT bounding-box union exceeds 50% of the image area).
 
-* Radiological images.
-* Multiple-choice questions.
-* Answer options and the correct answer.
-* Spatial annotations of clinically relevant regions, used as Ground Truth (GT) for evaluating visual explanations.
-
-Annotations of the regions of interest were created with the support of radiology experts.
-
-The dataset includes questions belonging to the following macro-areas:
-
-* Chest X-ray
-* Abdominal X-ray
-* CT Brain
-* Trauma X-ray
-
-The initial experimental sample comprises **78 annotated instances**, distributed across 11 quiz categories.
-
-For comparative analyses of visual explanations, 14 instances characterized by bounding boxes covering more than 50% of the image area were excluded.
-
-The final sample used for evaluation therefore comprises **64 instances**.
-
-Images and annotations are hosted separately and are not bundled in this repository: `src/dataset.py` automatically downloads the annotation JSON and images on demand from the dataset repository (or reads a local JSON file when `--dataset-json` is specified).
-
-**Dataset Repository:** [serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)
+Images and annotations are hosted separately and downloaded automatically on demand by `src/dataset.py` (or loaded from a local JSON file via `--dataset-json`).
 
 ---
 
 ## Implemented XAI Methods
 
-The framework integrates eight XAI methods characterized by different explanation principles, all connected to **MedGemma-4b-it** through a unified probabilistic VQA inference interface.
+All eight methods are integrated with **MedGemma-4b-it** through the same probabilistic VQA interface:
 
 | \# | Method | Approach | Reference | Implementation | Main Outputs |
 | --- | --- | --- | --- | --- | --- |
@@ -95,7 +47,7 @@ The framework integrates eight XAI methods characterized by different explanatio
 
 ### Adaptations and Multimodal Extensions
 
-Since existing XAI libraries and reference implementations are not directly compatible with MedGemma-4b-it in a multiple-choice radiological VQA setting, all eight methods were connected to the model through custom probabilistic VQA adapters (`MedGemmaVQA`). The table below summarizes the implementation strategy and extensions introduced for each method (`✓` = yes, `✗` = no, `—` = not applicable):
+Summary of the VQA adaptation strategy and extensions introduced per method (`✓` = yes, `✗` = no, `—` = not applicable):
 
 | Method | Imported Library | Development | VQA Adaptation | Visual | Text | Native Multimodal Evaluation | Multimodal Extension |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -110,13 +62,9 @@ Since existing XAI libraries and reference implementations are not directly comp
 
 The custom multimodal extensions consist of individual and joint visual/textual ablation analyses for **LIME** and **SHAP**, and anchor-removal stability tests for **Anchors**; **RISE** additionally includes Deletion/Insertion fidelity curves and top-10% visual ablation.
 
-Explanations are not necessarily directly comparable in terms of attribution magnitude. For this reason, the framework provides specific analysis procedures for the different types of outputs.
-
 ---
 
 ## Framework Architecture
-
-The project is organized into two main phases to separate the computational workload:
 
 ```mermaid
 flowchart TD
@@ -164,30 +112,8 @@ flowchart TD
     style METHODS text-align:left
 ```
 
-### Phase 1 — XAI Explanation Generation (GPU / HPC)
-
-The first phase includes:
-
-1. Loading the dataset and annotations.
-2. Initializing the MedGemma-4b-it model.
-3. Executing the selected XAI method.
-4. Generating explanations.
-5. Saving experimental outputs.
-
-Processing can be run on GPUs, including in HPC environments.
-
-### Phase 2 — Analysis and Comparative Evaluation (CPU)
-
-The second phase processes the outputs produced by the XAI methods to:
-
-1. Extract and standardize experimental information.
-2. Apply sample selection criteria.
-3. Compute evaluation metrics.
-4. Perform statistical comparisons.
-5. Generate tables and visualizations.
-6. Produce qualitative figures for individual instances.
-
-This phase is designed to run on CPU, using the previously generated outputs.
+* **Phase 1 (GPU / HPC):** loads dataset and MedGemma-4b-it, executes the selected XAI method(s), and serializes per-instance explanations (`.pkl`) and execution timings (`.csv`).
+* **Phase 2 (CPU):** extracts and filters instances (`GT ≤ 50%`), computes spatial/statistical metrics, and generates comparative tables, charts, and single-instance qualitative figures directly from the saved `.pkl` files.
 
 ---
 
@@ -196,56 +122,29 @@ This phase is designed to run on CPU, using the previously generated outputs.
 ```text
 xai-radiology-vqa/
 │
-├── 01_run_xai.py                  # CLI for XAI explanation generation
-├── 02_run_analysis.py             # CLI for quantitative analysis and visualization
+├── 01_run_xai.py                  # CLI for XAI explanation generation (GPU / HPC)
+├── 02_run_analysis.py             # CLI for quantitative analysis and visualization (CPU)
 ├── requirements.txt               # Python dependencies
 ├── LICENSE                        # MIT License
-├── README.md                      # Project documentation (English)
-├── README.it.md                   # Project documentation (Italian)
+├── README.md                      # Documentation (English)
+├── README.it.md                   # Documentation (Italian)
 │
 ├── src/
-│   ├── dataset.py                 # Loading dataset, images, and GT annotations
-│   ├── modello.py                 # MedGemma-4b-it wrapper
-│   │
-│   ├── metodi/                    # XAI method implementations
-│   │   ├── lime_xai.py
-│   │   ├── anchors_xai.py
-│   │   ├── mmce_xai.py
-│   │   ├── shap_xai.py
-│   │   ├── multishap_xai.py
-│   │   ├── mmshap_xai.py
-│   │   ├── rise_xai.py
-│   │   └── dime_xai.py
-│   │
-│   └── analisi/
-│       ├── metriche.py            # Metrics and statistical tests
-│       ├── estrazione.py          # Output extraction and normalization
-│       ├── confronto.py           # Comparative analysis and result generation
-│       └── visualizza_istanza.py  # Qualitative visualization of explanations
+│   ├── dataset.py                 # RadiologyMC loader and GT masks
+│   ├── modello.py                 # MedGemma-4b-it probabilistic VQA wrapper
+│   ├── metodi/                    # 8 XAI method implementations
+│   └── analisi/                   # Extraction, metrics, statistical comparison, visualization
 │
 └── notebooks/
-    ├── 01_LIME.ipynb
-    ├── 02_Anchors.ipynb
-    ├── 03_MMCE.ipynb
-    ├── 04_SHAP.ipynb
-    ├── 05_MultiSHAP.ipynb
-    ├── 06_MM-SHAP.ipynb
-    ├── 07_RISE.ipynb
-    ├── 08_DIME.ipynb
+    ├── 01_LIME.ipynb ... 08_DIME.ipynb
     └── Analisi_e_confronto.ipynb
 ```
-
-The main scripts allow automated execution of the two phases, while the notebooks allow interactive exploration of the implementations and outputs of individual methods.
 
 ---
 
 ## Evaluation Methodology
 
 ### Visual Consistency with Ground Truth
-
-The spatial evaluation compares the regions highlighted by the XAI methods against the reference clinical annotations.
-
-The main metrics include:
 
 | Metric | Description |
 | --- | --- |
@@ -254,73 +153,35 @@ The main metrics include:
 | **IoU** | Ratio between the intersection and union of the selected and annotated regions |
 | **Coverage** | Fraction of the total image area selected by the method |
 
-Because the native masks of the methods cover different areas, the direct comparison among methods with a continuous visual score is also performed at **equal selected area (`top-10%` of pixels)** and compared against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
+Because native masks vary in size, methods with continuous visual scores are also compared at **equal selected area (`top-10%` of pixels)** against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
 
 ### Statistical Comparisons and Multimodal Analysis
 
-* **Comparison between methods (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
-* **Analysis by answer correctness:** comparison between correct and incorrect predictions using the Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction.
-* **Agreement between textual attributions:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens.
-* **Multimodal analysis and timing:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and distribution of execution times per instance.
+* **Method comparison (`top-10%`):** paired Wilcoxon signed-rank test with rank-biserial correlation and sequential Holm correction.
+* **Answer correctness:** Mann–Whitney U test (Cliff's $\delta$), Fisher's exact test for proportions, and Holm correction between correct and incorrect predictions.
+* **Textual agreement:** per-instance normalization and Spearman's rank correlation ($\bar{\rho}$) on common tokens ($\ge 5$).
+* **Multimodal analysis and timings:** aggregation of native quantities (MM-SHAP shares, LIME/SHAP ablations, MMCE counterfactuals, RISE ablation, MultiSHAP/DIME interactions) and per-instance execution time distributions.
 
 ---
 
 ## Installation
 
-### Requirements
-
-To use the framework, the following are required:
-
-* Python and the dependencies specified in `requirements.txt`.
-* Access to the MedGemma-4b-it model via Hugging Face.
-* A compatible GPU environment for generating XAI explanations.
-* A CPU environment for processing the generated results.
-
-### Environment Setup
-
-Clone the repository:
-
 ```bash
 git clone <REPOSITORY_URL>
 cd xai-radiology-vqa
-```
 
-Create and activate a virtual environment:
-
-```bash
 python -m venv .venv
-source .venv/bin/activate
-```
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
-On Windows:
-
-```powershell
-.venv\Scripts\activate
-```
-
-Install the dependencies:
-
-```bash
 pip install -r requirements.txt
-```
-
-Download the spaCy language model used by the textual component of Anchors:
-
-```bash
 python -m spacy download en_core_web_md
 ```
 
-### MedGemma Access
-
-To use the model, you need a Hugging Face account authorized to access `google/medgemma-4b-it`.
-
-After accepting the model's access terms, configure the Hugging Face token:
+Configure an authorized Hugging Face token for [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it):
 
 ```bash
 export HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
 ```
-
-The token must be kept confidential and must not be committed to version-controlled files in the repository.
 
 ---
 
@@ -328,11 +189,7 @@ The token must be kept confidential and must not be committed to version-control
 
 ### 1. XAI Explanation Generation (GPU / HPC)
 
-The `01_run_xai.py` script serves as the entry point for running the XAI methods.
-
-It allows selecting a single method or running all implemented approaches.
-
-#### Running a single method on a single instance
+Run a single method on a single instance (suitable for SLURM array jobs):
 
 ```bash
 python 01_run_xai.py \
@@ -341,9 +198,7 @@ python 01_run_xai.py \
     --output-dir ./output_pkl
 ```
 
-This mode processes a specific dataset instance and is also suitable for distributed execution via independent jobs in HPC environments, such as through SLURM array jobs.
-
-#### Running all methods on the entire dataset
+Run all eight methods across the entire dataset (skipping existing outputs):
 
 ```bash
 python 01_run_xai.py \
@@ -354,39 +209,11 @@ python 01_run_xai.py \
     --skip-existing
 ```
 
-The `--skip-existing` option avoids regenerating outputs that are already available.
+Outputs are stored in per-method subfolders (`01-LIME/` … `08-DIME/`) as `.pkl` files and `*_execution_times.csv`.
 
-#### Output of the first phase
+### 2. Quantitative Analysis and Visualization (CPU)
 
-Results are saved in the directory specified by `--output-dir`.
-
-The structure includes a subfolder for each method:
-
-```text
-output_pkl/
-├── 01-LIME/
-├── 02-Anchors/
-├── 03-MMCE/
-├── 04-SHAP/
-├── 05-MultiSHAP/
-├── 06-MMSHAP/
-├── 07-RISE/
-└── 08-DIME/
-```
-
-Outputs include serialized `.pkl` files containing the information produced by the methods for individual instances, as well as execution time data.
-
-Dedicated notebooks for individual methods are also available in the `notebooks/` directory for interactive execution.
-
----
-
-### 2. Quantitative Analysis and Result Generation (CPU)
-
-Once the XAI outputs are generated, the analysis pipeline can be executed without repeating GPU computations.
-
-The `02_run_analysis.py` script handles information extraction, metric calculation, statistical comparisons, and the generation of tables and figures.
-
-#### Full execution
+Run the full comparative evaluation and generate qualitative figures for `--example-instance`:
 
 ```bash
 python 02_run_analysis.py \
@@ -395,11 +222,9 @@ python 02_run_analysis.py \
     --example-instance 3
 ```
 
-The `--example-instance` parameter identifies the instance used to generate qualitative visualizations of the XAI methods. Results are saved in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`), and `figure_singoli_metodi/` (`.png`, `.pdf`).
+Results are saved in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`), and `figure_singoli_metodi/` (`.png`, `.pdf`).
 
-#### Visualizing a single instance (even with a single method)
-
-If only a subset of methods (or a single method) has been run on a specific instance, you can generate its qualitative figures directly without running the full comparative analysis:
+To visualize a single instance when only one (or a subset of) method(s) has been executed:
 
 ```bash
 python 02_run_analysis.py \
@@ -409,19 +234,17 @@ python 02_run_analysis.py \
     --single-instance
 ```
 
----
-
 ### 3. Interactive Notebooks
 
-The `notebooks/` directory contains Jupyter notebooks originally created for **framework development, prototyping, and rapid testing**:
+The `notebooks/` directory contains Jupyter notebooks used for **framework development, prototyping, and rapid testing**:
 
-* `01_LIME.ipynb` – `08_DIME.ipynb`: standalone notebooks dedicated to each of the eight XAI methods, useful as interactive examples to inspect the implementation, test a single method on individual instances, and visualize intermediate outputs.
-* `Analisi_e_confronto.ipynb`: interactive version of the quantitative evaluation and comparison pipeline.
+* `01_LIME.ipynb` – `08_DIME.ipynb`: standalone interactive examples for each XAI method on individual instances.
+* `Analisi_e_confronto.ipynb`: interactive version of the quantitative analysis pipeline.
 
-For full, reproducible batch runs across the entire dataset (e.g., on GPU/HPC environments), the CLI scripts `01_run_xai.py` and `02_run_analysis.py` remain the recommended entry points.
+For full, reproducible batch runs, use the CLI scripts `01_run_xai.py` and `02_run_analysis.py`.
 
 ---
 
 ## License
 
-This project is distributed under the **MIT** License — see the [LICENSE](LICENSE) file for details.
+This project is distributed under the **MIT** License — see [LICENSE](LICENSE) for details.

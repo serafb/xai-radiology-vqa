@@ -5,32 +5,11 @@
 ### Implementazione e valutazione comparativa di metodi XAI per modelli Vision-Language
 
 > **Progetto di Tesi di Laurea Magistrale in Ingegneria Informatica**\
-> Università degli Studi di Napoli Federico II\
-> Scuola Politecnica e delle Scienze di Base
+> Università degli Studi di Napoli Federico II — Scuola Politecnica e delle Scienze di Base
 
 Framework modulare sviluppato in **Python** per l'applicazione e la valutazione comparativa di **otto metodi di Explainable Artificial Intelligence (XAI)** sul modello Vision-Language **MedGemma-4b-it**, nell'ambito del *Visual Question Answering* (VQA) radiologico.
 
-Il progetto comprende la generazione di spiegazioni visuali, testuali e multimodali, la valutazione della loro coerenza con le regioni clinicamente rilevanti annotate nel dataset **RadiologyMC** e l'analisi quantitativa delle proprietà delle spiegazioni, anche in relazione alla correttezza delle risposte del modello.
-
-L'architettura separa la fase di generazione delle spiegazioni, che richiede risorse GPU, dalla successiva fase di analisi e confronto, eseguibile su CPU.
-
----
-
-## Obiettivi del progetto
-
-Il framework è stato sviluppato per analizzare e confrontare il comportamento di differenti approcci XAI applicati a un modello multimodale in ambito radiologico.
-
-La valutazione sperimentale considera diverse prospettive complementari:
-
-* **Coerenza spaziale con la Ground Truth:** confronto tra le regioni evidenziate dai metodi XAI e le annotazioni cliniche di riferimento mediante Precision, Recall, Intersection over Union (IoU) e Coverage.
-* **Correttezza della risposta:** analisi delle proprietà delle spiegazioni distinguendo le predizioni corrette da quelle errate.
-* **Confronto tra spiegazioni visuali:** valutazione della sovrapposizione spaziale tra le regioni individuate da metodi differenti.
-* **Accordo tra attribuzioni testuali:** confronto degli ordinamenti di importanza attribuiti ai termini delle domande.
-* **Analisi multimodale:** studio dei contributi delle componenti visuale e testuale e delle relative interazioni.
-* **Sensibilità alle perturbazioni:** analisi delle variazioni delle predizioni in seguito alla modifica o rimozione di specifiche componenti dell'input.
-* **Costo computazionale:** analisi dei tempi osservati durante la generazione delle spiegazioni.
-
-Poiché i metodi considerati producono spiegazioni con strutture e significati differenti, il confronto viene effettuato sulle proprietà effettivamente comuni e confrontabili, preservando le caratteristiche specifiche di ciascun approccio.
+L'architettura separa la generazione delle spiegazioni su GPU/HPC dalla valutazione quantitativa, dal confronto statistico e dalla visualizzazione qualitativa su CPU rispetto alle annotazioni cliniche di **RadiologyMC**.
 
 ---
 
@@ -38,49 +17,22 @@ Poiché i metodi considerati producono spiegazioni con strutture e significati d
 
 ### Modello Vision-Language
 
-Gli esperimenti utilizzano **MedGemma-4b-it**, un modello multimodale della famiglia MedGemma sviluppata da Google e specializzata nell'elaborazione di contenuti medici.
-
-Il modello viene impiegato nel task di *Visual Question Answering* radiologico, ricevendo in input un'immagine e una domanda a risposta multipla.
-
-Il framework comprende un wrapper dedicato (`src/modello.py`) alla gestione del modello e al calcolo delle probabilità associate alle opzioni di risposta. I pesi del modello non sono inclusi in questo repository: vengono scaricati automaticamente da Hugging Face Hub alla prima esecuzione (con cache locale configurabile tramite `--cache-dir` o `HF_HOME`) mediante un `HF_TOKEN` autorizzato.
-
-**Modello Hugging Face:** [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)
+Gli esperimenti utilizzano **MedGemma-4b-it** ([google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it)), modello Vision-Language medico della famiglia MedGemma di Google, interrogato su quesiti VQA radiologici a risposta multipla tramite un wrapper probabilistico dedicato (`src/modello.py`). I pesi del modello non sono inclusi nel repository e vengono scaricati automaticamente da Hugging Face Hub alla prima esecuzione (con cache locale via `--cache-dir` o `HF_HOME`) mediante un `HF_TOKEN` autorizzato.
 
 ### Dataset RadiologyMC
 
-La valutazione utilizza **RadiologyMC**, un dataset sperimentale costruito a partire da quesiti radiologici di *Radiology Masterclass*.
+La valutazione utilizza **RadiologyMC** ([serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)), costruito a partire da quiz di *Radiology Masterclass* su quattro macro-aree (*Chest X-ray*, *Abdominal X-ray*, *CT Brain*, *Trauma X-ray*) con bounding box di Ground Truth (GT) annotate con il supporto di esperti di radiologia:
 
-Le istanze comprendono:
+* **Campione iniziale:** 78 istanze annotate distribuite in 11 categorie di quiz.
+* **Campione analizzato:** 64 istanze (escluse 14 istanze la cui unione delle bounding box GT supera il 50% dell'area dell'immagine).
 
-* Immagini radiologiche.
-* Domande a risposta multipla.
-* Opzioni di risposta e risposta corretta.
-* Annotazioni spaziali delle regioni clinicamente rilevanti, utilizzate come Ground Truth (GT) per la valutazione delle spiegazioni visuali.
-
-Le annotazioni delle regioni di interesse sono state realizzate con il supporto di esperti di radiologia.
-
-Il dataset comprende quesiti appartenenti alle macro-aree:
-
-* Chest X-ray
-* Abdominal X-ray
-* CT Brain
-* Trauma X-ray
-
-Il campione sperimentale iniziale comprende **78 istanze annotate**, distribuite tra 11 categorie di quiz.
-
-Per le analisi comparative delle spiegazioni visuali sono state escluse 14 istanze caratterizzate da bounding box con un'area superiore al 50% della superficie dell'immagine.
-
-Il campione finale utilizzato per la valutazione comprende pertanto **64 istanze**.
-
-Immagini e annotazioni sono ospitate separatamente e non sono incluse in questo repository: `src/dataset.py` scarica automaticamente il JSON delle annotazioni e le immagini al volo dal repository dedicato (oppure legge un file JSON locale se viene passato `--dataset-json`).
-
-**Repository dataset:** [serafb/RadiologyMC-dataset](https://github.com/serafb/RadiologyMC-dataset)
+Immagini e annotazioni sono ospitate separatamente e scaricate automaticamente al volo da `src/dataset.py` (oppure caricate da un JSON locale tramite `--dataset-json`).
 
 ---
 
 ## Metodi XAI implementati
 
-Il framework integra otto metodi XAI caratterizzati da differenti principi di spiegazione, tutti collegati a **MedGemma-4b-it** attraverso un'interfaccia unificata di inferenza probabilistica VQA.
+Tutti gli otto metodi sono integrati con **MedGemma-4b-it** attraverso la stessa interfaccia probabilistica VQA:
 
 | \# | Metodo | Approccio | Riferimento | Implementazione | Output principali |
 | --- | --- | --- | --- | --- | --- |
@@ -95,7 +47,7 @@ Il framework integra otto metodi XAI caratterizzati da differenti principi di sp
 
 ### Adattamenti ed estensioni multimodali
 
-Poiché le librerie e le implementazioni di riferimento non risultano direttamente compatibili con MedGemma-4b-it nel task di VQA radiologico a risposta multipla, tutti gli otto metodi sono stati collegati al modello tramite adattatori dedicati all'interfaccia probabilistica VQA (`MedGemmaVQA`). La tabella seguente sintetizza gli interventi implementativi e le estensioni introdotte per ciascun metodo (`✓` = sì, `✗` = no, `—` = non applicabile):
+Riepilogo degli interventi di adattamento VQA e delle estensioni introdotte per ciascun metodo (`✓` = sì, `✗` = no, `—` = non applicabile):
 
 | Metodo | Libreria integrata | Sviluppo | Adattamento VQA | Componente visuale | Componente testuale | Valutazione multimodale nativa | Estensione multimodale |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -110,13 +62,9 @@ Poiché le librerie e le implementazioni di riferimento non risultano direttamen
 
 Le estensioni multimodali comprendono l'analisi di ablazione individuale e congiunta delle evidenze visuali e testuali per **LIME** e **SHAP** e il test di stabilità alla rimozione delle ancore per **Anchors**; per **RISE** sono inoltre incluse le curve di fedeltà Deletion/Insertion e l'ablazione del top-10% dei pixel.
 
-Le spiegazioni non sono necessariamente direttamente confrontabili in termini di magnitudine delle attribuzioni. Per questo motivo, il framework prevede procedure di analisi specifiche per le diverse tipologie di output.
-
 ---
 
 ## Architettura del framework
-
-Il progetto è organizzato in due fasi principali per separare il carico computazionale:
 
 ```mermaid
 flowchart TD
@@ -164,30 +112,8 @@ flowchart TD
     style METHODS text-align:left
 ```
 
-### Fase 1 — Generazione delle spiegazioni XAI (GPU / HPC)
-
-La prima fase comprende:
-
-1. Caricamento del dataset e delle annotazioni.
-2. Inizializzazione del modello MedGemma-4b-it.
-3. Esecuzione del metodo XAI selezionato.
-4. Generazione delle spiegazioni.
-5. Salvataggio degli output sperimentali.
-
-Le elaborazioni possono essere eseguite su GPU, anche in ambienti HPC.
-
-### Fase 2 — Analisi e valutazione comparativa (CPU)
-
-La seconda fase elabora gli output prodotti dai metodi XAI per:
-
-1. Estrarre e uniformare le informazioni sperimentali.
-2. Applicare i criteri di selezione del campione.
-3. Calcolare le metriche di valutazione.
-4. Eseguire i confronti statistici.
-5. Generare tabelle e visualizzazioni.
-6. Produrre le figure qualitative relative alle singole istanze.
-
-Questa fase è progettata per essere eseguita su CPU, utilizzando gli output precedentemente generati.
+* **Fase 1 (GPU / HPC):** carica il dataset e MedGemma-4b-it, esegue i metodi XAI selezionati e serializza le spiegazioni (`.pkl`) e i tempi di esecuzione (`.csv`).
+* **Fase 2 (CPU):** estrae e filtra le istanze (`GT ≤ 50%`), calcola metriche spaziali e test statistici e genera tabelle, grafici comparativi e figure qualitative direttamente dai `.pkl`.
 
 ---
 
@@ -196,56 +122,29 @@ Questa fase è progettata per essere eseguita su CPU, utilizzando gli output pre
 ```text
 xai-radiology-vqa/
 │
-├── 01_run_xai.py                  # CLI per la generazione delle spiegazioni XAI
-├── 02_run_analysis.py             # CLI per l'analisi quantitativa e la visualizzazione
+├── 01_run_xai.py                  # CLI per la generazione delle spiegazioni XAI (GPU / HPC)
+├── 02_run_analysis.py             # CLI per analisi quantitativa e visualizzazione (CPU)
 ├── requirements.txt               # Dipendenze Python
 ├── LICENSE                        # Licenza MIT
-├── README.md                      # Documentazione del progetto (Inglese)
-├── README.it.md                   # Documentazione del progetto (Italiano)
+├── README.md                      # Documentazione (Inglese)
+├── README.it.md                   # Documentazione (Italiano)
 │
 ├── src/
-│   ├── dataset.py                 # Caricamento dataset, immagini e annotazioni GT
-│   ├── modello.py                 # Wrapper MedGemma-4b-it
-│   │
-│   ├── metodi/                    # Implementazioni dei metodi XAI
-│   │   ├── lime_xai.py
-│   │   ├── anchors_xai.py
-│   │   ├── mmce_xai.py
-│   │   ├── shap_xai.py
-│   │   ├── multishap_xai.py
-│   │   ├── mmshap_xai.py
-│   │   ├── rise_xai.py
-│   │   └── dime_xai.py
-│   │
-│   └── analisi/
-│       ├── metriche.py            # Metriche e test statistici
-│       ├── estrazione.py          # Estrazione e normalizzazione degli output
-│       ├── confronto.py           # Analisi comparative e generazione risultati
-│       └── visualizza_istanza.py  # Visualizzazione qualitativa delle spiegazioni
+│   ├── dataset.py                 # Caricamento RadiologyMC e maschere GT
+│   ├── modello.py                 # Wrapper probabilistico VQA per MedGemma-4b-it
+│   ├── metodi/                    # Implementazioni degli 8 metodi XAI
+│   └── analisi/                   # Estrazione, metriche, confronto statistico, visualizzazione
 │
 └── notebooks/
-    ├── 01_LIME.ipynb
-    ├── 02_Anchors.ipynb
-    ├── 03_MMCE.ipynb
-    ├── 04_SHAP.ipynb
-    ├── 05_MultiSHAP.ipynb
-    ├── 06_MM-SHAP.ipynb
-    ├── 07_RISE.ipynb
-    ├── 08_DIME.ipynb
+    ├── 01_LIME.ipynb ... 08_DIME.ipynb
     └── Analisi_e_confronto.ipynb
 ```
-
-Gli script principali consentono l'esecuzione automatizzata delle due fasi, mentre i notebook permettono di esplorare interattivamente le implementazioni e gli output dei singoli metodi.
 
 ---
 
 ## Metodologia di valutazione
 
 ### Coerenza visuale con la Ground Truth
-
-La valutazione spaziale confronta le regioni evidenziate dai metodi XAI con le annotazioni cliniche di riferimento.
-
-Le metriche principali comprendono:
 
 | Metrica | Descrizione |
 | --- | --- |
@@ -254,73 +153,35 @@ Le metriche principali comprendono:
 | **IoU** | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
 | **Coverage** | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
 
-Poiché le maschere native dei metodi coprono aree differenti, il confronto diretto tra i metodi dotati di score visuale continuo viene inoltre effettuato **a parità di area selezionata (`top-10%` dei pixel)** e rapportato al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
+Poiché le maschere native coprono aree differenti, i metodi con score visuale continuo sono confrontati anche **a parità di area selezionata (`top-10%` dei pixel)** rispetto al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
 
 ### Confronti statistici e analisi multimodale
 
-* **Confronto tra metodi (`top-10%`):** test appaiato dei ranghi con segno di Wilcoxon con correlazione rango-biseriale e correzione sequenziale di Holm.
-* **Analisi per correttezza della risposta:** confronto tra predizioni corrette ed errate mediante test U di Mann--Whitney ($\delta$ di Cliff), test esatto di Fisher per le proporzioni e correzione di Holm.
-* **Accordo tra attribuzioni testuali:** normalizzazione per istanza e correlazione di rango di Spearman ($\bar{\rho}$) sui token comuni.
+* **Confronto tra metodi (`top-10%`):** test appaiato di Wilcoxon con correlazione rango-biseriale e correzione sequenziale di Holm.
+* **Correttezza della risposta:** test U di Mann–Whitney ($\delta$ di Cliff), test esatto di Fisher per le proporzioni e correzione di Holm tra predizioni corrette ed errate.
+* **Accordo testuale:** normalizzazione per istanza e correlazione di rango di Spearman ($\bar{\rho}$) sui token comuni ($\ge 5$).
 * **Analisi multimodale e tempi:** aggregazione delle grandezze native (quote MM-SHAP, ablazioni LIME/SHAP, controfattuali MMCE, ablazione RISE, interazioni MultiSHAP/DIME) e distribuzione dei tempi di esecuzione per istanza.
 
 ---
 
 ## Installazione
 
-### Requisiti
-
-Per utilizzare il framework sono necessari:
-
-* Python e le dipendenze specificate in `requirements.txt`.
-* Accesso al modello MedGemma-4b-it tramite Hugging Face.
-* Un ambiente GPU compatibile per la generazione delle spiegazioni XAI.
-* Un ambiente CPU per l'elaborazione dei risultati già generati.
-
-### Configurazione dell'ambiente
-
-Clonare il repository:
-
 ```bash
 git clone <URL_DEL_REPOSITORY>
 cd xai-radiology-vqa
-```
 
-Creare e attivare un ambiente virtuale:
-
-```bash
 python -m venv .venv
-source .venv/bin/activate
-```
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
-Su Windows:
-
-```powershell
-.venv\Scripts\activate
-```
-
-Installare le dipendenze:
-
-```bash
 pip install -r requirements.txt
-```
-
-Scaricare il modello linguistico spaCy utilizzato dalla componente testuale di Anchors:
-
-```bash
 python -m spacy download en_core_web_md
 ```
 
-### Accesso a MedGemma
-
-Per utilizzare il modello è necessario disporre di un account Hugging Face autorizzato ad accedere a `google/medgemma-4b-it`.
-
-Dopo aver accettato le condizioni di accesso previste dal modello, configurare il token Hugging Face:
+Configurare un token Hugging Face autorizzato per [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it):
 
 ```bash
 export HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
 ```
-
-Il token deve essere mantenuto riservato e non deve essere inserito nei file versionati del repository.
 
 ---
 
@@ -328,11 +189,7 @@ Il token deve essere mantenuto riservato e non deve essere inserito nei file ver
 
 ### 1. Generazione delle spiegazioni XAI (GPU / HPC)
 
-Lo script `01_run_xai.py` costituisce il punto di ingresso per l'esecuzione dei metodi XAI.
-
-Consente di selezionare un singolo metodo oppure di eseguire tutti gli approcci implementati.
-
-#### Esecuzione di un singolo metodo su una singola istanza
+Esecuzione di un singolo metodo su una singola istanza (adatta anche a SLURM array job):
 
 ```bash
 python 01_run_xai.py \
@@ -341,9 +198,7 @@ python 01_run_xai.py \
     --output-dir ./output_pkl
 ```
 
-Questa modalità permette di elaborare una specifica istanza del dataset ed è adatta anche all'esecuzione distribuita mediante job indipendenti in ambienti HPC, ad esempio tramite SLURM array job.
-
-#### Esecuzione di tutti i metodi sull'intero dataset
+Esecuzione di tutti gli otto metodi sull'intero dataset (saltando gli output già presenti):
 
 ```bash
 python 01_run_xai.py \
@@ -354,39 +209,11 @@ python 01_run_xai.py \
     --skip-existing
 ```
 
-L'opzione `--skip-existing` consente di evitare la rigenerazione degli output già disponibili.
+Gli output vengono salvati in sottocartelle dedicate (`01-LIME/` … `08-DIME/`) come file `.pkl` e `*_execution_times.csv`.
 
-#### Output della prima fase
+### 2. Analisi quantitativa e visualizzazione (CPU)
 
-I risultati vengono salvati nella directory specificata mediante `--output-dir`.
-
-La struttura prevede una sottocartella per ciascun metodo:
-
-```text
-output_pkl/
-├── 01-LIME/
-├── 02-Anchors/
-├── 03-MMCE/
-├── 04-SHAP/
-├── 05-MultiSHAP/
-├── 06-MMSHAP/
-├── 07-RISE/
-└── 08-DIME/
-```
-
-Gli output comprendono file serializzati in formato `.pkl`, contenenti le informazioni prodotte dai metodi per le singole istanze, e i dati relativi ai tempi di esecuzione.
-
-Per l'esecuzione interattiva sono inoltre disponibili notebook dedicati ai singoli metodi nella directory `notebooks/`.
-
----
-
-### 2. Analisi quantitativa e generazione dei risultati (CPU)
-
-Una volta generati gli output XAI, la pipeline di analisi può essere eseguita senza ripetere le elaborazioni GPU.
-
-Lo script `02_run_analysis.py` si occupa dell'estrazione delle informazioni, del calcolo delle metriche, dei confronti statistici e della generazione delle tabelle e delle figure.
-
-#### Esecuzione completa
+Esecuzione completa con generazione delle figure qualitative su `--example-instance`:
 
 ```bash
 python 02_run_analysis.py \
@@ -395,11 +222,9 @@ python 02_run_analysis.py \
     --example-instance 3
 ```
 
-Il parametro `--example-instance` identifica l'istanza utilizzata per generare le visualizzazioni qualitative dei metodi XAI. I risultati vengono salvati in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`) e `figure_singoli_metodi/` (`.png`, `.pdf`).
+I risultati vengono salvati in `tabelle/` (`.csv`), `grafici/` (`.png`, `.pdf`) e `figure_singoli_metodi/` (`.png`, `.pdf`).
 
-#### Visualizzazione di una singola istanza (anche con un solo metodo)
-
-Se è stato eseguito solo un sottoinsieme dei metodi (o un singolo metodo) su una specifica istanza, è possibile generare direttamente le relative figure qualitative senza eseguire l'analisi comparativa completa:
+Per visualizzare una singola istanza quando è stato eseguito solo un metodo (o un sottoinsieme):
 
 ```bash
 python 02_run_analysis.py \
@@ -409,19 +234,17 @@ python 02_run_analysis.py \
     --single-instance
 ```
 
----
-
 ### 3. Notebook interattivi
 
-La directory `notebooks/` raccoglie i notebook Jupyter impiegati durante la fase di **sviluppo del framework, prototipazione e test rapido**:
+La directory `notebooks/` raccoglie i notebook Jupyter impiegati per **sviluppo del framework, prototipazione e test rapido**:
 
-* `01_LIME.ipynb` – `08_DIME.ipynb`: notebook dedicati a ciascuno degli otto metodi XAI, utilizzabili come esempi interattivi per esplorare il funzionamento dei singoli approcci, eseguire test rapidi su singole istanze e ispezionare gli output intermedi.
-* `Analisi_e_confronto.ipynb`: versione interattiva della pipeline di valutazione quantitativa e confronto tra metodi.
+* `01_LIME.ipynb` – `08_DIME.ipynb`: esempi interattivi dedicati a ciascun metodo XAI su singole istanze.
+* `Analisi_e_confronto.ipynb`: versione interattiva della pipeline di valutazione quantitativa.
 
-Per l'esecuzione completa e riproducibile sull'intero dataset (in particolare in ambienti GPU/HPC), gli script CLI `01_run_xai.py` e `02_run_analysis.py` costituiscono il punto di ingresso consigliato.
+Per esecuzioni complete e riproducibili restano consigliati gli script CLI `01_run_xai.py` e `02_run_analysis.py`.
 
 ---
 
 ## Licenza
 
-Questo progetto è distribuito con licenza **MIT** — vedi il file [LICENSE](LICENSE) per i dettagli.
+Questo progetto è distribuito con licenza **MIT** — vedi [LICENSE](LICENSE) per i dettagli.
