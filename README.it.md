@@ -96,6 +96,7 @@ La pipeline è suddivisa in due fasi indipendenti per separare la generazione de
 * **Fase 2 (CPU):** estrae e filtra le istanze (`GT ≤ 50%`), calcola metriche spaziali e test statistici e genera tabelle, grafici comparativi e figure qualitative direttamente dai `.pkl`.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 16}}}%%
 flowchart TD
     subgraph Input["Dati e Modello"]
         D[("Dataset RadiologyMC<br/>(dataset.py)")]
@@ -137,8 +138,6 @@ flowchart TD
     CONF --> TAB
     CONF --> CHART
     VIS --> FIG
-
-    style METHODS text-align:left
 ```
 
 ---
