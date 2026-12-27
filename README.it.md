@@ -171,7 +171,7 @@ I metodi sono presentati nell'ordine `1`–`8`, mostrando per ciascuno la spiega
 | # | Metodo | Visuale | Testuale | Multimodale / Estensione |
 | :-: | --- | :---: | :---: | :---: |
 | **1** | **LIME** | ![LIME visivo](docs/examples/methods/01_LIME_visual.png) | ![LIME testuale](docs/examples/methods/01_LIME_textual.png) | ![LIME ablazione multimodale](docs/examples/methods/01_LIME_multimodal.png)<br/>*Estensione di ablazione visiva/testuale* |
-| **2** | **Anchors** | ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![Anchors regola testuale](docs/examples/methods/02_Anchors_textual.png) | *Stabilità alla rimozione delle ancore (`02_Anchors_multimodal.png`, generato eseguendo `01_run_xai.py --method Anchors`)* |
+| **2** | **Anchors** | ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![Anchors regola testuale](docs/examples/methods/02_Anchors_textual.png) | ![Anchors confidenza visiva vs testuale](docs/examples/methods/02_Anchors_multimodal.png)<br/>*Confronto confidenza ancore visiva vs. testuale* |
 | **3** | **MMCE** | ![MMCE visivo](docs/examples/methods/03_MMCE_visual.png) | ![MMCE testuale](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodale](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Confronto flip controfattuale visivo vs. testuale* |
 | **4** | **SHAP** | ![SHAP visivo](docs/examples/methods/04_SHAP_visual.png) | ![SHAP testuale](docs/examples/methods/04_SHAP_textual.png) | ![SHAP ablazione multimodale](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Estensione di ablazione visiva/testuale* |
 | **5** | **MultiSHAP** | ![MultiSHAP visivo](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP testuale](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodale](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Interazioni cross-modali patch–parola* |
@@ -300,6 +300,13 @@ python 02_run_analysis.py \
     --pkl-dir ./output_pkl \
     --output-dir ./results \
     --example-instance 3
+```
+
+È inoltre possibile rigenerare le figure qualitative per singola istanza direttamente dai file `.pkl` per indici specifici, intervalli o tutte le istanze (filtrando opzionalmente con `--method`):
+
+```bash
+python 02_run_analysis.py --config config.json --figures-only --instances 3,10,25
+python 02_run_analysis.py --config config.json --figures-only --instances all --method DIME
 ```
 
 I risultati vengono salvati in `tables/` (`.csv`), `charts/` (`.png`, `.pdf`) e `single_method_figures/` (`.png`, `.pdf`).

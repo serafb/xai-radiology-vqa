@@ -171,7 +171,7 @@ Each method is shown in order (`1`–`8`), displaying its visual explanation (gr
 | # | Method | Visual | Textual | Multimodal / Extension |
 | :-: | --- | :---: | :---: | :---: |
 | **1** | **LIME** | ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![LIME textual](docs/examples/methods/01_LIME_textual.png) | ![LIME multimodal ablation](docs/examples/methods/01_LIME_multimodal.png)<br/>*Custom visual/textual ablation* |
-| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png) | *Anchor-removal stability (`02_Anchors_multimodal.png`, generated when running `01_run_xai.py --method Anchors`)* |
+| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png) | ![Anchors visual vs textual confidence](docs/examples/methods/02_Anchors_multimodal.png)<br/>*Visual vs. textual anchor confidence* |
 | **3** | **MMCE** | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) | ![MMCE textual](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodal](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Visual vs. textual counterfactual flip* |
 | **4** | **SHAP** | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) | ![SHAP textual](docs/examples/methods/04_SHAP_textual.png) | ![SHAP multimodal ablation](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Custom visual/textual ablation* |
 | **5** | **MultiSHAP** | ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP textual](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodal](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Patch–word cross-modal interaction* |
@@ -300,6 +300,13 @@ python 02_run_analysis.py \
     --pkl-dir ./output_pkl \
     --output-dir ./results \
     --example-instance 3
+```
+
+You can also regenerate per-instance qualitative figures directly from saved `.pkl` files for specific instances, ranges, or all instances (optionally filtering by `--method`):
+
+```bash
+python 02_run_analysis.py --config config.json --figures-only --instances 3,10,25
+python 02_run_analysis.py --config config.json --figures-only --instances all --method DIME
 ```
 
 Results are saved in `tables/` (`.csv`), `charts/` (`.png`, `.pdf`), and `single_method_figures/` (`.png`, `.pdf`).
