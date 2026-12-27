@@ -245,8 +245,10 @@ xai-radiology-vqa/
 
 ## Installazione
 
+Richiede **Python ≥ 3.10**.
+
 ```bash
-git clone <URL_DEL_REPOSITORY>
+git clone https://github.com/serafb/xai-radiology-vqa.git
 cd xai-radiology-vqa
 
 python -m venv .venv
@@ -256,10 +258,11 @@ pip install -r requirements.txt
 python -m spacy download en_core_web_md
 ```
 
-Configurare un token Hugging Face autorizzato per [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it):
+Accettare la licenza del modello *gated* [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it) su Hugging Face e configurare un token autorizzato:
 
 ```bash
 export HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
+# Windows PowerShell: $env:HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
 ```
 
 ---
@@ -321,14 +324,16 @@ python 02_run_analysis.py \
     --single-instance
 ```
 
-### 3. Notebook interattivi
+### 3. Notebook interattivi (Google Colab)
 
-La directory `notebooks/` raccoglie i notebook Jupyter impiegati per **sviluppo del framework, prototipazione e test rapido**:
+La directory `notebooks/` raccoglie notebook Jupyter pronti per **Google Colab** (con installazione delle dipendenze e montaggio di Google Drive nelle prime celle), pensati per **sviluppo del framework, prototipazione e test rapido**:
 
 * `01_LIME.ipynb` – `08_DIME.ipynb`: esempi interattivi dedicati a ciascun metodo XAI su singole istanze.
 * `Analisi_e_confronto.ipynb`: versione interattiva della pipeline di valutazione quantitativa.
 
-Per esecuzioni complete e riproducibili restano consigliati gli script CLI `01_run_xai.py` e `02_run_analysis.py`.
+Per eseguirli su **Google Colab**, selezionare un runtime **GPU** (*Runtime → Cambia tipo di runtime → GPU*) e salvare `HF_TOKEN` nei **Secrets** di Colab.
+
+> **Nota sui limiti di Colab:** con configurazioni di parametri pesanti le prestazioni potrebbero non essere ottimali e i limiti di sessione/VRAM potrebbero non essere sufficienti per elaborare più istanze o più metodi in un'unica esecuzione. Su Colab è consigliato eseguire **un solo metodo su una singola istanza alla volta** e calibrare opportunamente i parametri (es. numero di perturbazioni/campioni). Per esecuzioni complete e riproducibili, disponendo di un ambiente con risorse hardware adeguate (es. workstation GPU dedicata o cluster HPC), restano consigliati gli script CLI `01_run_xai.py` e `02_run_analysis.py`.
 
 ---
 

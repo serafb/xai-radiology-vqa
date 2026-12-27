@@ -245,8 +245,10 @@ xai-radiology-vqa/
 
 ## Installation
 
+Requires **Python ≥ 3.10**.
+
 ```bash
-git clone <REPOSITORY_URL>
+git clone https://github.com/serafb/xai-radiology-vqa.git
 cd xai-radiology-vqa
 
 python -m venv .venv
@@ -256,10 +258,11 @@ pip install -r requirements.txt
 python -m spacy download en_core_web_md
 ```
 
-Configure an authorized Hugging Face token for [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it):
+Accept the gated model license on Hugging Face for [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it) and configure an authorized token:
 
 ```bash
 export HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
+# Windows PowerShell: $env:HF_TOKEN="YOUR_HUGGINGFACE_TOKEN"
 ```
 
 ---
@@ -321,14 +324,16 @@ python 02_run_analysis.py \
     --single-instance
 ```
 
-### 3. Interactive Notebooks
+### 3. Interactive Notebooks (Google Colab)
 
-The `notebooks/` directory contains Jupyter notebooks used for **framework development, prototyping, and rapid testing**:
+The `notebooks/` directory contains Colab-ready Jupyter notebooks (installing dependencies and mounting Google Drive in the opening cells) for **framework development, prototyping, and rapid testing**:
 
 * `01_LIME.ipynb` – `08_DIME.ipynb`: standalone interactive examples for each XAI method on individual instances.
 * `Analisi_e_confronto.ipynb`: interactive version of the quantitative analysis pipeline.
 
-For full, reproducible batch runs, use the CLI scripts `01_run_xai.py` and `02_run_analysis.py`.
+To run them on **Google Colab**, select a **GPU** runtime (*Runtime → Change runtime type → GPU*) and store your `HF_TOKEN` in Colab **Secrets**.
+
+> **Note on Colab limits:** performance may be suboptimal with heavy parameter configurations, and Colab's session/VRAM limits may not be sufficient to process multiple instances or multiple methods in one run. On Colab, it is recommended to test **one method on one instance at a time** and adjust perturbation/sample parameters as needed. For full, reproducible batch runs (provided an adequate GPU environment or HPC cluster is available), use the CLI scripts `01_run_xai.py` and `02_run_analysis.py`.
 
 ---
 
