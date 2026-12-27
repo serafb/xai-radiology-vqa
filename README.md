@@ -171,11 +171,11 @@ Each method is shown in order (`1`–`8`), displaying its visual explanation (gr
 | # | Method | Visual | Textual | Multimodal / Extension |
 | :-: | --- | :---: | :---: | :---: |
 | **1** | **LIME** | ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![LIME textual](docs/examples/methods/01_LIME_textual.png) | ![LIME multimodal ablation](docs/examples/methods/01_LIME_multimodal.png)<br/>*Custom visual/textual ablation* |
-| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png) | —<br/>*Separate visual/textual rules & stability* |
+| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png) | —<br/>*Visual and textual anchors computed separately* |
 | **3** | **MMCE** | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) | ![MMCE textual](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodal](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Visual vs. textual counterfactual flip* |
 | **4** | **SHAP** | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) | ![SHAP textual](docs/examples/methods/04_SHAP_textual.png) | ![SHAP multimodal ablation](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Custom visual/textual ablation* |
 | **5** | **MultiSHAP** | ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP textual](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodal](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Patch–word cross-modal interaction* |
-| **6** | **MM-SHAP** | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP textual](docs/examples/methods/06_MM-SHAP_textual.png) | ![MM-SHAP multimodal](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Modality shares ($V\text{-SHAP}$ / $T\text{-SHAP}$)* |
+| **6** | **MM-SHAP** | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP textual](docs/examples/methods/06_MM-SHAP_textual.png) | ![MM-SHAP multimodal](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Modality shares (V-SHAP / T-SHAP)* |
 | **7** | **RISE** | ![RISE visual](docs/examples/methods/07_RISE_visual.png) | —<br/>*(visual-only)* | ![RISE fidelity and ablation](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Deletion/Insertion & top-10% ablation* |
 | **8** | **DIME** | ![DIME visual](docs/examples/methods/08_DIME_visual.png) | ![DIME textual](docs/examples/methods/08_DIME_textual.png) | ![DIME multimodal](docs/examples/methods/08_DIME_multimodal.png)<br/>*Unimodal (UC) vs. Interaction (MI)* |
 
