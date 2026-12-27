@@ -7,7 +7,7 @@
 > **Progetto di Tesi di Laurea Magistrale in Ingegneria Informatica**\
 > Università degli Studi di Napoli Federico II — Scuola Politecnica e delle Scienze di Base
 
-Framework modulare sviluppato in **Python** per l'applicazione e la valutazione comparativa di **otto metodi di Explainable Artificial Intelligence (XAI)** sul modello Vision-Language **MedGemma-4b-it**, nell'ambito del *Visual Question Answering* (VQA) radiologico.
+Framework modulare sviluppato in **Python** per l'applicazione e la valutazione comparativa di **otto metodi di Explainable Artificial Intelligence (XAI)** — tra cui **MMCE**, un metodo controfattuale multimodale originale sviluppato da zero — sul modello Vision-Language **MedGemma-4b-it**, nell'ambito del *Visual Question Answering* (VQA) radiologico.
 
 L'architettura separa la generazione delle spiegazioni su GPU/HPC dalla valutazione quantitativa, dal confronto statistico e dalla visualizzazione qualitativa su CPU rispetto alle annotazioni cliniche di **RadiologyMC**.
 
@@ -38,12 +38,14 @@ Tutti gli otto metodi sono integrati con **MedGemma-4b-it** attraverso la stessa
 | --- | --- | --- | --- | --- | --- |
 | 1 | **LIME** | Spiegazione locale perturbativa | [marcotcr/lime](https://github.com/marcotcr/lime) | Integrazione ed estensione | Superpixel SLIC, attribuzioni testuali e ablazione multimodale |
 | 2 | **Anchors** | Regole locali sufficienti | [SeldonIO/alibi](https://github.com/SeldonIO/alibi) | Integrazione ed estensione | Ancore visuali, regole testuali e analisi di stabilità alla rimozione |
-| 3 | **MMCE** | Spiegazione controfattuale | [Wachter et al. (2017)](https://arxiv.org/abs/1711.00399) | Sviluppo originale | Perturbazione greedy di superpixel e parole, analisi del flip della predizione |
+| 3 | **MMCE\*** | Spiegazione controfattuale | [Wachter et al. (2017)](https://arxiv.org/abs/1711.00399) | **Sviluppo originale** | Perturbazione greedy di superpixel e parole, analisi del flip della predizione |
 | 4 | **SHAP** | Attribuzione basata sui valori di Shapley | [shap/shap](https://github.com/shap/shap) | Integrazione ed estensione | Attribuzioni visuali e testuali, ablazione multimodale |
 | 5 | **MultiSHAP** | Analisi delle interazioni cross-modali | [WGLab/MultiSHAP](https://github.com/WGLab/MultiSHAP) | Reimplementazione | Matrice di interazione patch–parola ($I_{\mathrm{CCS}}$) via campionamento Monte Carlo |
 | 6 | **MM-SHAP** | Attribuzione multimodale | [jornjan/mmshap-XAI2024](https://github.com/jornjan/mmshap-XAI2024) | Integrazione | Attribuzioni visuali e testuali, importanza relativa delle modalità ($V\text{-SHAP}$ / $T\text{-SHAP}$) |
 | 7 | **RISE** | Salienza visuale perturbativa | [eclique/RISE](https://github.com/eclique/RISE) | Reimplementazione | Mappa di salienza, curve Deletion/Insertion (AUC) e ablazione top-10% |
 | 8 | **DIME** | Decomposizione multimodale | [pliang279/MultimodalExplanation](https://github.com/pliang279/MultimodalExplanation) | Reimplementazione | Contributi unimodali (UC) e interazioni multimodali (MI) |
+
+> **\*MMCE (*Minimal Multimodal Counterfactual Explanations*)** è un metodo originale progettato e implementato da zero in questo lavoro: ispirato al principio di minimalità di Wachter et al. (2017), esegue perturbazioni greedy progressive su superpixel dell'immagine e token della domanda per indurre il cambio di predizione del modello VQA.
 
 ### Adattamenti ed estensioni multimodali
 
@@ -53,7 +55,7 @@ Riepilogo degli interventi di adattamento VQA e delle estensioni introdotte per 
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **LIME** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
 | **Anchors** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
-| **MMCE** | ✗ | Originale | ✓ | ✓ | ✓ | ✓ | ✗ |
+| **MMCE\*** | ✗ | **Originale** | ✓ | ✓ | ✓ | ✓ | ✗ |
 | **SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
 | **MultiSHAP** | ✗ | Reimplementazione | ✓ | ✓ | ✓ | ✓ | ✗ |
 | **MM-SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✗ |
