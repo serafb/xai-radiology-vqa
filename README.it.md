@@ -164,20 +164,20 @@ Di seguito sono riportati alcuni esempi di risultati generati direttamente da `0
   <img src="docs/examples/methods/00_original_GT.png" alt="Istanza 3: radiografia addominale originale con bounding box Ground Truth e probabilità di MedGemma" width="80%">
 </p>
 
-#### Output per singolo metodo (1–8: spiegazione visuale e analisi multimodale)
+#### Output per singolo metodo (1–8: componente visuale, testuale e analisi multimodale)
 
-I metodi sono presentati nell'ordine `1`–`8`, affiancando alla spiegazione visuale (riquadro verde = Ground Truth clinica) il corrispondente output multimodale nativo o l'estensione multimodale/di fedeltà introdotta nel framework:
+I metodi sono presentati nell'ordine `1`–`8`, mostrando per ciascuno la spiegazione visuale (riquadro verde = Ground Truth clinica), le attribuzioni testuali (ove presenti) e l'output multimodale nativo o l'estensione multimodale/di fedeltà introdotta nel framework:
 
-| # | Metodo | Spiegazione visuale | Analisi multimodale / Estensione |
-| :-: | --- | :---: | :---: |
-| **1** | **LIME** | ![LIME visivo](docs/examples/methods/01_LIME_visual.png) | ![LIME ablazione multimodale](docs/examples/methods/01_LIME_multimodal.png)<br/>*Estensione di ablazione visuale/testuale* |
-| **2** | **Anchors** | ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![Anchors regola testuale](docs/examples/methods/02_Anchors_textual.png)<br/>*Regola testuale e stabilità dell'ancora* |
-| **3** | **MMCE** | ![MMCE visivo](docs/examples/methods/03_MMCE_visual.png) | ![MMCE multimodale](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Confronto flip controfattuale visivo vs. testuale* |
-| **4** | **SHAP** | ![SHAP visivo](docs/examples/methods/04_SHAP_visual.png) | ![SHAP ablazione multimodale](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Estensione di ablazione visuale/testuale* |
-| **5** | **MultiSHAP** | ![MultiSHAP visivo](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP multimodale](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Interazioni cross-modali patch–parola* |
-| **6** | **MM-SHAP** | ![MM-SHAP visivo](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP multimodale](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Quote delle modalità ($V\text{-SHAP}$ / $T\text{-SHAP}$)* |
-| **7** | **RISE** | ![RISE visivo](docs/examples/methods/07_RISE_visual.png) | ![RISE fedeltà e ablazione](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Curve Deletion/Insertion e ablazione top-10%* |
-| **8** | **DIME** | ![DIME visivo](docs/examples/methods/08_DIME_visual.png) | ![DIME multimodale](docs/examples/methods/08_DIME_multimodal.png)<br/>*Contributo unimodale (UC) vs. interazione (MI)* |
+| # | Metodo | Visuale | Testuale | Multimodale / Estensione |
+| :-: | --- | :---: | :---: | :---: |
+| **1** | **LIME** | ![LIME visivo](docs/examples/methods/01_LIME_visual.png) | ![LIME testuale](docs/examples/methods/01_LIME_textual.png) | ![LIME ablazione multimodale](docs/examples/methods/01_LIME_multimodal.png)<br/>*Estensione di ablazione visiva/testuale* |
+| **2** | **Anchors** | ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![Anchors regola testuale](docs/examples/methods/02_Anchors_textual.png) | —<br/>*Regole separate e stabilità alla rimozione* |
+| **3** | **MMCE** | ![MMCE visivo](docs/examples/methods/03_MMCE_visual.png) | ![MMCE testuale](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodale](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Confronto flip controfattuale visivo vs. testuale* |
+| **4** | **SHAP** | ![SHAP visivo](docs/examples/methods/04_SHAP_visual.png) | ![SHAP testuale](docs/examples/methods/04_SHAP_textual.png) | ![SHAP ablazione multimodale](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Estensione di ablazione visiva/testuale* |
+| **5** | **MultiSHAP** | ![MultiSHAP visivo](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP testuale](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodale](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Interazioni cross-modali patch–parola* |
+| **6** | **MM-SHAP** | ![MM-SHAP visivo](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP testuale](docs/examples/methods/06_MM-SHAP_textual.png) | ![MM-SHAP multimodale](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Quote delle modalità ($V\text{-SHAP}$ / $T\text{-SHAP}$)* |
+| **7** | **RISE** | ![RISE visivo](docs/examples/methods/07_RISE_visual.png) | —<br/>*(solo visuale)* | ![RISE fedeltà e ablazione](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Curve Deletion/Insertion e ablazione top-10%* |
+| **8** | **DIME** | ![DIME visivo](docs/examples/methods/08_DIME_visual.png) | ![DIME testuale](docs/examples/methods/08_DIME_textual.png) | ![DIME multimodale](docs/examples/methods/08_DIME_multimodal.png)<br/>*Contributo unimodale (UC) vs. interazione (MI)* |
 
 ### Riepilogo della valutazione comparativa (64 istanze)
 
