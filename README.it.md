@@ -218,16 +218,16 @@ I metodi sono presentati nell'ordine `1`–`8`, mostrando per ciascuno la spiega
 
 ### Riepilogo della valutazione comparativa (64 istanze)
 
-| Metodo | Coverage nativa | IoU nativa | IoU top-10% | Tempo mediano / istanza |
-| --- | :---: | :---: | :---: | :---: |
-| **LIME** | 7,5% | 0,031 | 0,043 | 45,4 min |
-| **Anchors** | 1,3% | 0,010 | — | 8,4 min |
-| **MMCE** | 42,2% | 0,067 | — | 0,9 min |
-| **SHAP** | 12,7% | 0,044 | 0,048 | 8,4 min |
-| **MultiSHAP** | 48,1% | 0,101 | 0,045 | 315,2 min |
-| **MM-SHAP** | 12,2% | 0,049 | 0,071 | 15,1 min |
-| **RISE** | 10,0% | 0,053 | 0,053 | 38,1 min |
-| **DIME** | 19,0% | 0,057 | 0,043 | 388,0 min |
+| Metodo | Coverage | Precision | Recall | IoU nativa | IoU top-10% | Tempo mediano / istanza |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **LIME** | 7,5% | 9,2% | 5,4% | 0,031 | 0,043 | 45,4 min |
+| **Anchors** | 1,3% | 20,1% | 1,3% | 0,010 | — | 8,4 min |
+| **MMCE** | 42,2% | 11,8% | 41,3% | 0,067 | — | 0,9 min |
+| **SHAP** | 12,7% | 11,8% | 13,0% | 0,044 | 0,048 | 8,4 min |
+| **MultiSHAP** | 48,1% | 12,2% | 52,5% | 0,101 | 0,045 | 315,2 min |
+| **MM-SHAP** | 12,2% | 12,7% | 14,0% | 0,049 | 0,071 | 15,1 min |
+| **RISE** | 10,0% | 12,6% | 8,9% | 0,053 | 0,053 | 38,1 min |
+| **DIME** | 19,0% | 10,1% | 14,8% | 0,057 | 0,043 | 388,0 min |
 
 | Coerenza visuale a parità di area (Top-10% IoU) | Accordo dei ranking testuali (Spearman $\bar{\rho}$) |
 | :---: | :---: |
