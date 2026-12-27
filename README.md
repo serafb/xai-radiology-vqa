@@ -53,12 +53,12 @@ Summary of the VQA adaptation strategy and extensions introduced per method (`�
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **LIME** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
 | **Anchors** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
-| **MMCE** | ✗ | Original | ✓ | ✓ | ✓ | ✓ | — |
+| **MMCE** | ✗ | Original | ✓ | ✓ | ✓ | ✓ | ✗ |
 | **SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
-| **MultiSHAP** | ✗ | Reimplementation | ✓ | ✓ | ✓ | ✓ | — |
-| **MM-SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✓ | — |
-| **RISE** | ✗ | Reimplementation | ✓ | ✓ | ✗ | ✗ | ✗ |
-| **DIME** | ✗ | Reimplementation | ✓ | ✓ | ✓ | ✓ | — |
+| **MultiSHAP** | ✗ | Reimplementation | ✓ | ✓ | ✓ | ✓ | ✗ |
+| **MM-SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✗ |
+| **RISE** | ✗ | Reimplementation | ✓ | ✓ | ✗ | ✗ | — |
+| **DIME** | ✗ | Reimplementation | ✓ | ✓ | ✓ | ✓ | ✗ |
 
 The custom multimodal extensions consist of individual and joint visual/textual ablation analyses for **LIME** and **SHAP**, and anchor-removal stability tests for **Anchors**; **RISE** additionally includes Deletion/Insertion fidelity curves and top-10% visual ablation.
 
