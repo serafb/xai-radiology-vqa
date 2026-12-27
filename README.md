@@ -7,7 +7,7 @@
 > **Master's Thesis Project in Computer Engineering**\
 > Università degli Studi di Napoli Federico II — Scuola Politecnica e delle Scienze di Base
 
-A modular **Python** framework for applying and comparatively evaluating **eight Explainable Artificial Intelligence (XAI) methods** — including **MMCE**, an original multimodal counterfactual method developed from scratch — on the **MedGemma-4b-it** Vision-Language model in radiological *Visual Question Answering* (VQA).
+A modular **Python** framework for applying and comparatively evaluating **eight Explainable Artificial Intelligence (XAI) methods** (including **MMCE**, an original multimodal counterfactual method developed from scratch) on the **MedGemma-4b-it** Vision-Language model in radiological *Visual Question Answering* (VQA).
 
 The architecture decouples GPU/HPC explanation generation from CPU-based quantitative evaluation, statistical comparison, and qualitative visualization against clinical Ground Truth annotations from **RadiologyMC**.
 
@@ -154,7 +154,7 @@ flowchart TD
 
 Below are sample outputs produced directly by `02_run_analysis.py` on the **RadiologyMC** benchmark (`N = 64` evaluated instances).
 
-### Single-Instance Qualitative Walkthrough (Instance #3 — Abdominal X-ray)
+### Single-Instance Qualitative Walkthrough (Instance #3, Abdominal X-ray)
 
 > **Question:** *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"*  
 > **Options:** `Caecal volvulus` · `Sigmoid volvulus` · `Small bowel obstruction` · `Perforation` · `Normal`  
@@ -341,4 +341,4 @@ To run them on **Google Colab**, select a **GPU** runtime (*Runtime → Change r
 
 ## License
 
-This project is distributed under the **MIT** License — see [LICENSE](LICENSE) for details.
+This project is distributed under the **MIT** License (see [LICENSE](LICENSE) for details).
