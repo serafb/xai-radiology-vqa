@@ -148,6 +148,56 @@ flowchart TD
 
 ---
 
+## Esempi di output
+
+Di seguito sono riportati alcuni esempi di risultati generati direttamente da `02_run_analysis.py` sul benchmark **RadiologyMC** (`N = 64` istanze analizzate).
+
+### Spiegazioni qualitative su singola istanza (Istanza #3)
+
+<p align="center">
+  <img src="docs/examples/methods/00_original_GT.png" alt="Immagine radiologica originale con Ground Truth" width="75%">
+</p>
+
+Esempi di spiegazioni visuali sulla stessa istanza radiologica (riquadro verde = Ground Truth clinica):
+
+| LIME | MMCE (Controfattuale) |
+| :---: | :---: |
+| ![LIME visivo](docs/examples/methods/01_LIME_visual.png) | ![MMCE visivo](docs/examples/methods/03_MMCE_visual.png) |
+| **RISE (Salienza)** | **DIME (Unimodale e Interazione)** |
+| ![RISE visivo](docs/examples/methods/07_RISE_visual.png) | ![DIME visivo](docs/examples/methods/08_DIME_visual.png) |
+
+<details>
+<summary>Mostra gli altri metodi sull'Istanza #3 (Anchors, SHAP, MultiSHAP, MM-SHAP)</summary>
+
+| Anchors | SHAP |
+| :---: | :---: |
+| ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![SHAP visivo](docs/examples/methods/04_SHAP_visual.png) |
+| **MultiSHAP** | **MM-SHAP** |
+| ![MultiSHAP visivo](docs/examples/methods/05_MultiSHAP_visual.png) | ![MM-SHAP visivo](docs/examples/methods/06_MM-SHAP_visual.png) |
+
+</details>
+
+### Riepilogo della valutazione comparativa (64 istanze)
+
+| Metodo | Coverage nativa | IoU nativa | IoU top-10% | Tempo mediano / istanza |
+| --- | :---: | :---: | :---: | :---: |
+| **LIME** | 7,5% | 0,031 | 0,043 | 45,4 min |
+| **Anchors** | 1,3% | 0,010 | — | 8,4 min |
+| **MMCE** | 42,2% | 0,067 | — | 0,9 min |
+| **SHAP** | 12,7% | 0,044 | 0,048 | 8,4 min |
+| **MultiSHAP** | 48,1% | 0,101 | 0,045 | 315,2 min |
+| **MM-SHAP** | 12,2% | 0,049 | 0,071 | 15,1 min |
+| **RISE** | 10,0% | 0,053 | 0,053 | 38,1 min |
+| **DIME** | 19,0% | 0,057 | 0,043 | 388,0 min |
+
+| Coerenza visuale a parità di area (Top-10% IoU) | Accordo dei ranking testuali (Spearman $\bar{\rho}$) |
+| :---: | :---: |
+| ![Top-10% IoU boxplot](docs/examples/charts/topq10_iou_boxplot.png) | ![Accordo testuale](docs/examples/charts/textual_ranking_agreement.png) |
+| **Distribuzioni multimodali per metodo** | **Distribuzione dei tempi di esecuzione** |
+| ![Distribuzioni multimodali](docs/examples/charts/multimodal_distributions_per_method.png) | ![Tempi di esecuzione](docs/examples/charts/execution_times_boxplot.png) |
+
+---
+
 ## Struttura del repository
 
 ```text
@@ -180,6 +230,9 @@ xai-radiology-vqa/
 │       ├── metrics.py             # Metriche spaziali e test statistici
 │       ├── comparison.py          # Analisi comparativa, tabelle e grafici
 │       └── visualize_instance.py  # Figure qualitative su singola istanza
+│
+├── docs/
+│   └── examples/                  # Esempi di figure qualitative e grafici comparativi
 │
 └── notebooks/
     ├── 01_LIME.ipynb ... 08_DIME.ipynb

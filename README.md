@@ -148,6 +148,56 @@ flowchart TD
 
 ---
 
+## Example Outputs
+
+Below are sample outputs produced directly by `02_run_analysis.py` on the **RadiologyMC** benchmark (`N = 64` evaluated instances).
+
+### Single-Instance Qualitative Explanations (Instance #3)
+
+<p align="center">
+  <img src="docs/examples/methods/00_original_GT.png" alt="Original radiological image with Ground Truth" width="75%">
+</p>
+
+Representative visual explanations on the same radiological instance (green box = clinical Ground Truth):
+
+| LIME | MMCE (Counterfactual) |
+| :---: | :---: |
+| ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) |
+| **RISE (Saliency)** | **DIME (Unimodal & Interaction)** |
+| ![RISE visual](docs/examples/methods/07_RISE_visual.png) | ![DIME visual](docs/examples/methods/08_DIME_visual.png) |
+
+<details>
+<summary>Show remaining methods on Instance #3 (Anchors, SHAP, MultiSHAP, MM-SHAP)</summary>
+
+| Anchors | SHAP |
+| :---: | :---: |
+| ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) |
+| **MultiSHAP** | **MM-SHAP** |
+| ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) |
+
+</details>
+
+### Comparative Evaluation Summary (64 Instances)
+
+| Method | Native Coverage | Native IoU | Top-10% IoU | Median Time / Instance |
+| --- | :---: | :---: | :---: | :---: |
+| **LIME** | 7.5% | 0.031 | 0.043 | 45.4 min |
+| **Anchors** | 1.3% | 0.010 | — | 8.4 min |
+| **MMCE** | 42.2% | 0.067 | — | 0.9 min |
+| **SHAP** | 12.7% | 0.044 | 0.048 | 8.4 min |
+| **MultiSHAP** | 48.1% | 0.101 | 0.045 | 315.2 min |
+| **MM-SHAP** | 12.2% | 0.049 | 0.071 | 15.1 min |
+| **RISE** | 10.0% | 0.053 | 0.053 | 38.1 min |
+| **DIME** | 19.0% | 0.057 | 0.043 | 388.0 min |
+
+| Equal-Area Visual Coherence (Top-10% IoU) | Textual Ranking Agreement (Spearman $\bar{\rho}$) |
+| :---: | :---: |
+| ![Top-10% IoU boxplot](docs/examples/charts/topq10_iou_boxplot.png) | ![Textual ranking agreement](docs/examples/charts/textual_ranking_agreement.png) |
+| **Multimodal Distributions per Method** | **Execution Time Distributions** |
+| ![Multimodal distributions](docs/examples/charts/multimodal_distributions_per_method.png) | ![Execution times](docs/examples/charts/execution_times_boxplot.png) |
+
+---
+
 ## Repository Structure
 
 ```text
@@ -180,6 +230,9 @@ xai-radiology-vqa/
 │       ├── metrics.py             # Spatial metrics and statistical tests
 │       ├── comparison.py          # Comparative analysis, tables, and charts
 │       └── visualize_instance.py  # Single-instance qualitative figures
+│
+├── docs/
+│   └── examples/                  # Sample qualitative figures and comparative charts
 │
 └── notebooks/
     ├── 01_LIME.ipynb ... 08_DIME.ipynb
