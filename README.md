@@ -18,9 +18,9 @@ The architecture decouples GPU/HPC explanation generation from CPU-based quantit
 * [Key Contributions](#key-contributions)
 * [Model and Dataset](#model-and-dataset)
 * [Implemented XAI Methods](#implemented-xai-methods)
+* [Example Outputs](#example-outputs)
 * [Evaluation Methodology](#evaluation-methodology)
 * [Framework Architecture](#framework-architecture)
-* [Example Outputs](#example-outputs)
 * [Repository Structure](#repository-structure)
 * [Installation](#installation)
 * [Usage](#usage)
@@ -89,6 +89,70 @@ Summary of the VQA adaptation strategy and extensions introduced per method (`�
 | **DIME** | ✗ | Reimplementation | ✓ | ✓ | ✓ | ✓ | ✗ |
 
 The custom multimodal extensions consist of individual and joint visual/textual ablation analyses for **LIME** and **SHAP**, and anchor-removal stability tests for **Anchors**; **RISE** additionally includes Deletion/Insertion fidelity curves and top-10% visual ablation.
+
+---
+
+## Example Outputs
+
+Below are sample outputs produced directly by `02_run_analysis.py` on the **RadiologyMC** benchmark (`N = 64` evaluated instances).
+
+### Single-Instance Qualitative Walkthrough: Instance #3 (*Abdominal X-ray*)
+
+**Input (Query & Clean Image)**
+
+| Field | Value |
+| --- | --- |
+| **Input Image** | <img src="docs/examples/methods/00_input_clean.png" alt="Instance 3 clean Abdominal X-ray without bounding boxes" width="240"> |
+| **Question** | *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"* |
+| **Options** | A. Caecal volvulus, B. Sigmoid volvulus, C. Small bowel obstruction, D. Perforation, E. Normal |
+
+**Ground Truth, Clinical Explanation & Model Prediction**
+
+| Field | Value |
+| --- | --- |
+| **Ground Truth** | **Caecal volvulus** |
+| **Explanation (RadiologyMC)** | *"The large bowel is massively dilated, the caecal pole is displaced and the right iliac fossa (RIF) is devoid of bowel gas. These are typical appearances of caecal volvulus."* |
+| **MedGemma-4b-it Prediction** | **Small bowel obstruction** (`85.2%`), followed by *Sigmoid volvulus* (`14.8%`) |
+
+<p align="center">
+  <img src="docs/examples/methods/00_original_GT.png" alt="Instance 3 original Abdominal X-ray with Ground Truth bounding box and MedGemma probabilities" width="80%">
+  <br/>
+  <em>Input radiological image with clinical Ground Truth bounding boxes (green) and probability distribution predicted by MedGemma-4b-it.</em>
+</p>
+
+#### Method-by-Method Outputs (1–8: Visual, Textual & Multimodal Analysis)
+
+Each method is shown in order (`1`–`8`), displaying its visual explanation (green box = clinical Ground Truth), textual attributions (where applicable), and native multimodal output or custom multimodal/fidelity extension:
+
+| # | Method | Visual | Textual | Multimodal |
+| :-: | --- | :---: | :---: | :---: |
+| **1** | **LIME** | ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![LIME textual](docs/examples/methods/01_LIME_textual.png) | ![LIME multimodal ablation](docs/examples/methods/01_LIME_multimodal.png)<br/>*Custom visual/textual ablation* |
+| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png) | ![Anchors visual vs textual confidence](docs/examples/methods/02_Anchors_multimodal.png)<br/>*Visual vs. textual anchor confidence* |
+| **3** | **MMCE** | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) | ![MMCE textual](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodal](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Visual vs. textual counterfactual flip* |
+| **4** | **SHAP** | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) | ![SHAP textual](docs/examples/methods/04_SHAP_textual.png) | ![SHAP multimodal ablation](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Custom visual/textual ablation* |
+| **5** | **MultiSHAP** | ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP textual](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodal](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Patch–word cross-modal interaction* |
+| **6** | **MM-SHAP** | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP textual](docs/examples/methods/06_MM-SHAP_textual.png) | ![MM-SHAP multimodal](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Modality shares (V-SHAP / T-SHAP)* |
+| **7** | **RISE** | ![RISE visual](docs/examples/methods/07_RISE_visual.png)<br/>![RISE fidelity and ablation](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Saliency map & Deletion/Insertion fidelity* | —<br/>*(visual-only)* | —<br/>*(not applicable)* |
+| **8** | **DIME** | ![DIME visual](docs/examples/methods/08_DIME_visual.png) | ![DIME textual](docs/examples/methods/08_DIME_textual.png) | ![DIME multimodal](docs/examples/methods/08_DIME_multimodal.png)<br/>*Unimodal (UC) vs. Interaction (MI)* |
+
+### Comparative Evaluation Summary (64 Instances)
+
+| Method | Coverage | Precision | Recall | Native IoU | Top-10% IoU | Median Time / Instance |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **LIME** | 7.5% | 9.2% | 5.4% | 0.031 | 0.043 | 45.4 min |
+| **Anchors** | 1.3% | 20.1% | 1.3% | 0.010 | — | 8.4 min |
+| **MMCE** | 42.2% | 11.8% | 41.3% | 0.067 | — | 0.9 min |
+| **SHAP** | 12.7% | 11.8% | 13.0% | 0.044 | 0.048 | 8.4 min |
+| **MultiSHAP** | 48.1% | 12.2% | 52.5% | 0.101 | 0.045 | 315.2 min |
+| **MM-SHAP** | 12.2% | 12.7% | 14.0% | 0.049 | 0.071 | 15.1 min |
+| **RISE** | 10.0% | 12.6% | 8.9% | 0.053 | 0.053 | 38.1 min |
+| **DIME** | 19.0% | 10.1% | 14.8% | 0.057 | 0.043 | 388.0 min |
+
+| Equal-Area Visual Coherence (Top-10% IoU) | Textual Ranking Agreement (Spearman $\bar{\rho}$) |
+| :---: | :---: |
+| ![Top-10% IoU boxplot](docs/examples/charts/topq10_iou_boxplot.png) | ![Textual ranking agreement](docs/examples/charts/textual_ranking_agreement.png) |
+| **Multimodal Distributions per Method** | **Execution Time Distributions** |
+| ![Multimodal distributions](docs/examples/charts/multimodal_distributions_per_method.png) | ![Execution times](docs/examples/charts/execution_times_boxplot.png) |
 
 ---
 
@@ -179,61 +243,6 @@ flowchart TD
 
     style METHODS text-align:left
 ```
-
----
-
-## Example Outputs
-
-Below are sample outputs produced directly by `02_run_analysis.py` on the **RadiologyMC** benchmark (`N = 64` evaluated instances).
-
-### Single-Instance Qualitative Walkthrough: Instance #3 (*Abdominal X-ray*)
-
-| Field | Value |
-| --- | --- |
-| **Question** | *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"* |
-| **Options** | A. Caecal volvulus, B. Sigmoid volvulus, C. Small bowel obstruction, D. Perforation, E. Normal |
-| **Ground Truth** | **Caecal volvulus** |
-| **MedGemma-4b-it Prediction** | **Small bowel obstruction** (`85.2%`), followed by *Sigmoid volvulus* (`14.8%`) |
-
-<p align="center">
-  <img src="docs/examples/methods/00_original_GT.png" alt="Instance 3 original Abdominal X-ray with Ground Truth bounding box and MedGemma probabilities" width="80%">
-  <br/>
-  <em>Input radiological image with clinical Ground Truth bounding box (green) and probability distribution predicted by MedGemma-4b-it.</em>
-</p>
-
-#### Method-by-Method Outputs (1–8: Visual, Textual & Multimodal Analysis)
-
-Each method is shown in order (`1`–`8`), displaying its visual explanation (green box = clinical Ground Truth), textual attributions (where applicable), and native multimodal output or custom multimodal/fidelity extension:
-
-| # | Method | Visual | Textual | Multimodal |
-| :-: | --- | :---: | :---: | :---: |
-| **1** | **LIME** | ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![LIME textual](docs/examples/methods/01_LIME_textual.png) | ![LIME multimodal ablation](docs/examples/methods/01_LIME_multimodal.png)<br/>*Custom visual/textual ablation* |
-| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png) | ![Anchors visual vs textual confidence](docs/examples/methods/02_Anchors_multimodal.png)<br/>*Visual vs. textual anchor confidence* |
-| **3** | **MMCE** | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) | ![MMCE textual](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodal](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Visual vs. textual counterfactual flip* |
-| **4** | **SHAP** | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) | ![SHAP textual](docs/examples/methods/04_SHAP_textual.png) | ![SHAP multimodal ablation](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Custom visual/textual ablation* |
-| **5** | **MultiSHAP** | ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP textual](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodal](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Patch–word cross-modal interaction* |
-| **6** | **MM-SHAP** | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP textual](docs/examples/methods/06_MM-SHAP_textual.png) | ![MM-SHAP multimodal](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Modality shares (V-SHAP / T-SHAP)* |
-| **7** | **RISE** | ![RISE visual](docs/examples/methods/07_RISE_visual.png)<br/>![RISE fidelity and ablation](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Saliency map & Deletion/Insertion fidelity* | —<br/>*(visual-only)* | —<br/>*(not applicable)* |
-| **8** | **DIME** | ![DIME visual](docs/examples/methods/08_DIME_visual.png) | ![DIME textual](docs/examples/methods/08_DIME_textual.png) | ![DIME multimodal](docs/examples/methods/08_DIME_multimodal.png)<br/>*Unimodal (UC) vs. Interaction (MI)* |
-
-### Comparative Evaluation Summary (64 Instances)
-
-| Method | Coverage | Precision | Recall | Native IoU | Top-10% IoU | Median Time / Instance |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **LIME** | 7.5% | 9.2% | 5.4% | 0.031 | 0.043 | 45.4 min |
-| **Anchors** | 1.3% | 20.1% | 1.3% | 0.010 | — | 8.4 min |
-| **MMCE** | 42.2% | 11.8% | 41.3% | 0.067 | — | 0.9 min |
-| **SHAP** | 12.7% | 11.8% | 13.0% | 0.044 | 0.048 | 8.4 min |
-| **MultiSHAP** | 48.1% | 12.2% | 52.5% | 0.101 | 0.045 | 315.2 min |
-| **MM-SHAP** | 12.2% | 12.7% | 14.0% | 0.049 | 0.071 | 15.1 min |
-| **RISE** | 10.0% | 12.6% | 8.9% | 0.053 | 0.053 | 38.1 min |
-| **DIME** | 19.0% | 10.1% | 14.8% | 0.057 | 0.043 | 388.0 min |
-
-| Equal-Area Visual Coherence (Top-10% IoU) | Textual Ranking Agreement (Spearman $\bar{\rho}$) |
-| :---: | :---: |
-| ![Top-10% IoU boxplot](docs/examples/charts/topq10_iou_boxplot.png) | ![Textual ranking agreement](docs/examples/charts/textual_ranking_agreement.png) |
-| **Multimodal Distributions per Method** | **Execution Time Distributions** |
-| ![Multimodal distributions](docs/examples/charts/multimodal_distributions_per_method.png) | ![Execution times](docs/examples/charts/execution_times_boxplot.png) |
 
 ---
 
