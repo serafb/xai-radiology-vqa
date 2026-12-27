@@ -2,14 +2,40 @@
 
 > **English** | [Italiano](README.it.md)
 
-### Implementation and Comparative Evaluation of XAI Methods for Vision-Language Models
+**Implementation and Comparative Evaluation of XAI Methods for Vision-Language Models**
 
 > **Master's Thesis Project in Computer Engineering**\
-> Università degli Studi di Napoli Federico II — Scuola Politecnica e delle Scienze di Base
+> Università degli Studi di Napoli Federico II, Scuola Politecnica e delle Scienze di Base
 
 A modular **Python** framework for applying and comparatively evaluating **eight Explainable Artificial Intelligence (XAI) methods** (including **MMCE**, an original multimodal counterfactual method developed from scratch) on the **MedGemma-4b-it** Vision-Language model in radiological *Visual Question Answering* (VQA).
 
 The architecture decouples GPU/HPC explanation generation from CPU-based quantitative evaluation, statistical comparison, and qualitative visualization against clinical Ground Truth annotations from **RadiologyMC**.
+
+---
+
+## Table of Contents
+
+* [Key Contributions](#key-contributions)
+* [Model and Dataset](#model-and-dataset)
+* [Implemented XAI Methods](#implemented-xai-methods)
+* [Evaluation Methodology](#evaluation-methodology)
+* [Framework Architecture](#framework-architecture)
+* [Example Outputs](#example-outputs)
+* [Repository Structure](#repository-structure)
+* [Installation](#installation)
+* [Usage](#usage)
+* [License](#license)
+
+---
+
+## Key Contributions
+
+* **Modular framework for eight XAI methods on radiological VQA:** unified probabilistic interface (`src/model.py`, `src/methods/`) applying eight explainability approaches to MedGemma-4b-it on multiple-choice radiological questions.
+* **Integration, adaptation, and reimplementation:** integration and multimodal extension of existing libraries (**LIME**, **Anchors**, **SHAP**), VQA integration (**MM-SHAP**), and independent reimplementation of literature algorithms (**MultiSHAP**, **RISE**, **DIME**).
+* **Original development of MMCE:** design and from-scratch implementation of *Minimal Multimodal Counterfactual Explanations* (`src/methods/mmce_xai.py`), a multimodal counterfactual method based on greedy progressive perturbation of image superpixels and question tokens.
+* **Comparative evaluation methodology:** CPU-based quantitative protocol (`src/analysis/`) combining Ground Truth spatial metrics (native and equal-area `top-10%`), non-parametric statistical tests (Wilcoxon, Mann-Whitney U, Fisher with Holm correction), cross-method visual/textual agreement, and multimodal analysis.
+* **Decoupled GPU/HPC and CPU architecture:** clean separation between GPU explanation generation with on-disk serialization (`01_run_xai.py`, `.pkl` and `.csv`) and reproducible CPU-based evaluation and visualization (`02_run_analysis.py`).
+* **Configurable reproducibility:** centralized experimental configuration via `config.json` (with CLI flag overrides) alongside interactive notebooks for rapid prototyping on Google Colab (`notebooks/`).
 
 ---
 
@@ -45,7 +71,7 @@ All eight methods are integrated with **MedGemma-4b-it** through the same probab
 | 7 | **RISE** | Perturbative visual saliency | [eclique/RISE](https://github.com/eclique/RISE) | Reimplementation | Saliency map, Deletion/Insertion curves (AUC), and top-10% ablation |
 | 8 | **DIME** | Multimodal decomposition | [pliang279/MultimodalExplanation](https://github.com/pliang279/MultimodalExplanation) | Reimplementation | Unimodal contributions (UC) and multimodal interactions (MI) |
 
-> **\*MMCE (*Minimal Multimodal Counterfactual Explanations*)** is an original method designed and implemented from scratch in this work: inspired by the minimality principle of Wachter et al. (2017), it performs greedy progressive perturbations on image superpixels and question tokens to induce a prediction flip in the VQA model.
+> **\*MMCE (*Minimal Multimodal Counterfactual Explanations*)** is an original multimodal counterfactual method designed and implemented from scratch in this work. While inspired by the general counterfactual minimality principle introduced by Wachter et al. (2017), it introduces a dedicated greedy algorithmic procedure for VQA that progressively perturbs SLIC image superpixels and question tokens until inducing a prediction flip in the model.
 
 ### Adaptations and Multimodal Extensions
 
@@ -70,6 +96,12 @@ The custom multimodal extensions consist of individual and joint visual/textual 
 
 ### Visual Consistency with Ground Truth
 
+RadiologyMC Ground Truth bounding boxes annotate **clinically relevant radiological regions** for the diagnostic question and do not necessarily reflect the model's internal decision process. Three distinct dimensions should therefore be kept separate:
+
+* **Clinical relevance:** the anatomical or pathological area annotated by radiology experts (Ground Truth).
+* **Spatial consistency:** the geometric overlap between the XAI explanation mask and the Ground Truth.
+* **Model faithfulness:** the extent to which an explanation reflects MedGemma-4b-it's actual decision behavior (evaluated via perturbations, Deletion/Insertion curves, ablations, and counterfactual flips). Higher overlap with the Ground Truth is therefore not automatic evidence of higher faithfulness to the model.
+
 Let $M$ be the set of pixels selected by the XAI method, $G$ the union of Ground Truth pixels, and $\Omega$ the set of all image pixels:
 
 | Metric | Formula | Description |
@@ -79,14 +111,14 @@ Let $M$ be the set of pixels selected by the XAI method, $G$ the union of Ground
 | **IoU** | $\frac{\lvert M \cap G \rvert}{\lvert M \cup G \rvert}$ | Ratio between the intersection and union of the selected and annotated regions |
 | **Coverage** | $\frac{\lvert M \rvert}{\lvert \Omega \rvert}$ | Fraction of the total image area selected by the method |
 
-Because native masks vary in size, methods with continuous visual scores are also compared at **equal selected area (`top-10%` of pixels)** against the theoretical random baseline ($\mathrm{IoU}_{\mathrm{random}}$).
+Spatial metrics computed on native masks are strongly affected by the different mask sizes (`Coverage`) produced by each algorithm, since a larger mask naturally has a higher chance of intersecting the Ground Truth at random. To control for this effect, the six methods with continuous visual scores are also compared at **equal selected area (`top-10%` of pixels)** against the theoretical random baseline implemented in `src/analysis/metrics.py` as $\mathrm{IoU}_{\mathrm{random}} = \frac{c \cdot g}{c + g - c \cdot g}$, where $c = \frac{\lvert M \rvert}{\lvert \Omega \rvert}$ and $g = \frac{\lvert G \rvert}{\lvert \Omega \rvert}$.
 
 ### Statistical Comparisons and Multimodal Analysis
 
-* **Method comparison (`top-10%`):** pairwise comparisons among the six continuous-score methods using the paired Wilcoxon signed-rank test, rank-biserial correlation (effect size), and sequential Holm correction for multiple testing.
-* **Answer correctness:** comparison between correct and incorrect predictions via the two-sided Mann–Whitney U test (Cliff's $\delta$) on spatial metrics and Fisher's exact test on non-empty mask rates, with Holm correction; uncertainty is quantified with 95% Wilson (proportions) and 95% bootstrap (5,000 resamples) confidence intervals.
+* **Method comparison (`top-10%`):** pairwise comparisons among the six continuous-score methods using the paired Wilcoxon signed-rank test, rank-biserial correlation as effect size, and sequential Holm correction for multiple testing.
+* **Answer correctness:** comparison between correct and incorrect predictions via the two-sided Mann-Whitney $U$ test with Cliff's delta ($\delta$) on spatial metrics and Fisher's exact test on non-empty mask rates, with Holm correction; uncertainty is quantified with 95% Wilson (proportions) and 95% bootstrap (5,000 resamples) confidence intervals.
 * **Cross-method spatial and textual agreement:** pairwise IoU (excess over random baseline) between visual masks of different methods, and per-instance Spearman's rank correlation ($\bar{\rho}$) on common question tokens ($\ge 5$ shared terms) to compare textual rankings across incompatible scales.
-* **Multimodal analysis and timings:** multimodal quantities are evaluated on their native scales (MM-SHAP modality shares, LIME/SHAP ablation effects, MMCE visual vs. textual flip rates, RISE top-10% ablation, MultiSHAP/DIME interactions), alongside per-instance execution time distributions.
+* **Multimodal analysis and timings:** multimodal quantities are evaluated on their native scales (MM-SHAP modality shares, LIME/SHAP ablation effects, MMCE visual vs. textual flip rates, RISE Deletion/Insertion curves and top-10% ablation, MultiSHAP/DIME interactions), alongside per-instance execution time distributions.
 
 ---
 
@@ -236,7 +268,9 @@ xai-radiology-vqa/
 │       └── visualize_instance.py  # Single-instance qualitative figures
 │
 ├── docs/
-│   └── examples/                  # Sample qualitative figures and comparative charts
+│   └── examples/
+│       ├── methods/               # Per-method qualitative figures (Instance #3)
+│       └── charts/                # Comparative evaluation charts (64 instances)
 │
 └── notebooks/
     ├── 01_LIME.ipynb ... 08_DIME.ipynb
@@ -307,7 +341,7 @@ python 02_run_analysis.py \
     --example-instance 3
 ```
 
-You can also regenerate per-instance qualitative figures directly from saved `.pkl` files for specific instances, ranges, or all instances (optionally filtering by `--method`):
+You can also regenerate per-instance qualitative figures only directly from saved `.pkl` files for a single instance, a list, a range, or all instances (even when only a single method has been run, using `--figures-only` or its alias `--single-instance`, and optionally filtering by `--method`):
 
 ```bash
 python 02_run_analysis.py --config config.json --figures-only --instances 3,10,25
@@ -315,16 +349,6 @@ python 02_run_analysis.py --config config.json --figures-only --instances all --
 ```
 
 Results are saved in `tables/` (`.csv`), `charts/` (`.png`, `.pdf`), and `single_method_figures/` (`.png`, `.pdf`).
-
-To visualize a single instance when only one (or a subset of) method(s) has been executed:
-
-```bash
-python 02_run_analysis.py \
-    --pkl-dir ./output_pkl \
-    --output-dir ./results \
-    --example-instance 3 \
-    --single-instance
-```
 
 ### 3. Interactive Notebooks (Google Colab)
 
