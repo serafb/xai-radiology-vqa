@@ -53,12 +53,12 @@ Riepilogo degli interventi di adattamento VQA e delle estensioni introdotte per 
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **LIME** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
 | **Anchors** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
-| **MMCE** | ✗ | Originale | ✓ | ✓ | ✓ | ✓ | — |
+| **MMCE** | ✗ | Originale | ✓ | ✓ | ✓ | ✓ | ✗ |
 | **SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✗ | ✓ |
-| **MultiSHAP** | ✗ | Reimplementazione | ✓ | ✓ | ✓ | ✓ | — |
-| **MM-SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✓ | — |
-| **RISE** | ✗ | Reimplementazione | ✓ | ✓ | ✗ | ✗ | ✗ |
-| **DIME** | ✗ | Reimplementazione | ✓ | ✓ | ✓ | ✓ | — |
+| **MultiSHAP** | ✗ | Reimplementazione | ✓ | ✓ | ✓ | ✓ | ✗ |
+| **MM-SHAP** | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✗ |
+| **RISE** | ✗ | Reimplementazione | ✓ | ✓ | ✗ | ✗ | — |
+| **DIME** | ✗ | Reimplementazione | ✓ | ✓ | ✓ | ✓ | ✗ |
 
 Le estensioni multimodali comprendono l'analisi di ablazione individuale e congiunta delle evidenze visuali e testuali per **LIME** e **SHAP** e il test di stabilità alla rimozione delle ancore per **Anchors**; per **RISE** sono inoltre incluse le curve di fedeltà Deletion/Insertion e l'ablazione del top-10% dei pixel.
 
