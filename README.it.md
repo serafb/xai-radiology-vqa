@@ -2,14 +2,40 @@
 
 > [English](README.md) | **Italiano**
 
-### Implementazione e valutazione comparativa di metodi XAI per modelli Vision-Language
+**Implementazione e valutazione comparativa di metodi XAI per modelli Vision-Language**
 
 > **Progetto di Tesi di Laurea Magistrale in Ingegneria Informatica**\
-> Università degli Studi di Napoli Federico II — Scuola Politecnica e delle Scienze di Base
+> Università degli Studi di Napoli Federico II, Scuola Politecnica e delle Scienze di Base
 
 Framework modulare sviluppato in **Python** per l'applicazione e la valutazione comparativa di **otto metodi di Explainable Artificial Intelligence (XAI)** (tra cui **MMCE**, un metodo controfattuale multimodale originale sviluppato da zero) sul modello Vision-Language **MedGemma-4b-it**, nell'ambito del *Visual Question Answering* (VQA) radiologico.
 
 L'architettura separa la generazione delle spiegazioni su GPU/HPC dalla valutazione quantitativa, dal confronto statistico e dalla visualizzazione qualitativa su CPU rispetto alle annotazioni cliniche di **RadiologyMC**.
+
+---
+
+## Indice
+
+* [Principali contributi](#principali-contributi)
+* [Modello e dataset](#modello-e-dataset)
+* [Metodi XAI implementati](#metodi-xai-implementati)
+* [Metodologia di valutazione](#metodologia-di-valutazione)
+* [Architettura del framework](#architettura-del-framework)
+* [Esempi di output](#esempi-di-output)
+* [Struttura del repository](#struttura-del-repository)
+* [Installazione](#installazione)
+* [Utilizzo](#utilizzo)
+* [Licenza](#licenza)
+
+---
+
+## Principali contributi
+
+* **Framework modulare per otto metodi XAI su VQA radiologico:** interfaccia unificata (`src/model.py`, `src/methods/`) che applica otto approcci di spiegabilità a MedGemma-4b-it attraverso lo stesso wrapper probabilistico su quesiti a risposta multipla.
+* **Integrazione, adattamento e reimplementazione:** integrazione ed estensione multimodale di librerie esistenti (**LIME**, **Anchors**, **SHAP**), integrazione con adattamento VQA (**MM-SHAP**) e reimplementazione autonoma di algoritmi proposti in letteratura (**MultiSHAP**, **RISE**, **DIME**).
+* **Sviluppo originale di MMCE:** progettazione e implementazione da zero di *Minimal Multimodal Counterfactual Explanations* (`src/methods/mmce_xai.py`), metodo controfattuale multimodale basato su perturbazione greedy progressiva di superpixel e parole della domanda.
+* **Metodologia di valutazione comparativa:** protocollo quantitativo su CPU (`src/analysis/`) che combina metriche spaziali rispetto alla Ground Truth (native e a parità di area `top-10%`), test statistici non parametrici (Wilcoxon, Mann-Whitney U, Fisher con correzione di Holm), accordo cross-metodo visivo/testuale e analisi multimodale.
+* **Architettura disaccoppiata GPU/HPC e CPU:** separazione netta tra generazione delle spiegazioni con serializzazione su disco (`01_run_xai.py`, `.pkl` e `.csv`) e analisi/visualizzazione riproducibile su CPU (`02_run_analysis.py`).
+* **Riproducibilità configurabile:** gestione centralizzata dei parametri sperimentali tramite `config.json` (con override da riga di comando) e notebook interattivi per prototipazione su Google Colab (`notebooks/`).
 
 ---
 
@@ -45,7 +71,7 @@ Tutti gli otto metodi sono integrati con **MedGemma-4b-it** attraverso la stessa
 | 7 | **RISE** | Salienza visuale perturbativa | [eclique/RISE](https://github.com/eclique/RISE) | Reimplementazione | Mappa di salienza, curve Deletion/Insertion (AUC) e ablazione top-10% |
 | 8 | **DIME** | Decomposizione multimodale | [pliang279/MultimodalExplanation](https://github.com/pliang279/MultimodalExplanation) | Reimplementazione | Contributi unimodali (UC) e interazioni multimodali (MI) |
 
-> **\*MMCE (*Minimal Multimodal Counterfactual Explanations*)** è un metodo originale progettato e implementato da zero in questo lavoro: ispirato al principio di minimalità di Wachter et al. (2017), esegue perturbazioni greedy progressive su superpixel dell'immagine e token della domanda per indurre il cambio di predizione del modello VQA.
+> **\*MMCE (*Minimal Multimodal Counterfactual Explanations*)** è un metodo controfattuale multimodale originale progettato e implementato da zero in questo lavoro. Pur ispirandosi al principio generale di minimalità delle spiegazioni controfattuali introdotto in letteratura da Wachter et al. (2017), introduce una specifica procedura algoritmica greedy per il VQA che perturba progressivamente superpixel SLIC dell'immagine e token della domanda fino a indurre il cambio di predizione del modello.
 
 ### Adattamenti ed estensioni multimodali
 
@@ -70,6 +96,12 @@ Le estensioni multimodali comprendono l'analisi di ablazione individuale e congi
 
 ### Coerenza visuale con la Ground Truth
 
+Le bounding box della Ground Truth di RadiologyMC identificano **regioni radiologiche clinicamente rilevanti** per il quesito diagnostico, e non rappresentano necessariamente il processo decisionale interno del modello. Occorre pertanto distinguere tre dimensioni concettualmente diverse:
+
+* **Rilevanza clinica:** l'area anatomica o patologica annotata dagli esperti di radiologia (Ground Truth).
+* **Coerenza spaziale:** la sovrapposizione geometrica tra la maschera prodotta dal metodo XAI e la Ground Truth.
+* **Fedeltà al modello:** la capacità della spiegazione di riflettere l'effettivo comportamento decisionale di MedGemma-4b-it (valutata tramite perturbazioni, curve Deletion/Insertion, ablazioni e flip controfattuali). Una maggiore sovrapposizione con la Ground Truth non costituisce quindi prova automatica di maggiore fedeltà al modello.
+
 Indicando con $M$ l'insieme dei pixel selezionati dal metodo XAI, con $G$ l'unione dei pixel della Ground Truth e con $\Omega$ l'insieme dei pixel dell'immagine:
 
 | Metrica | Formula | Descrizione |
@@ -79,14 +111,14 @@ Indicando con $M$ l'insieme dei pixel selezionati dal metodo XAI, con $G$ l'unio
 | **IoU** | $\frac{\lvert M \cap G \rvert}{\lvert M \cup G \rvert}$ | Rapporto tra l'intersezione e l'unione delle regioni selezionate e annotate |
 | **Coverage** | $\frac{\lvert M \rvert}{\lvert \Omega \rvert}$ | Frazione della superficie complessiva dell'immagine selezionata dal metodo |
 
-Poiché le maschere native coprono aree differenti, i metodi con score visuale continuo sono confrontati anche **a parità di area selezionata (`top-10%` dei pixel)** rispetto al riferimento teorico casuale ($\mathrm{IoU}_{\mathrm{caso}}$).
+Le metriche spaziali calcolate sulle maschere native risentono fortemente delle diverse estensioni (`Coverage`) prodotte da ciascun algoritmo: una maschera più ampia ha infatti una probabilità maggiore di intersecare la Ground Truth anche per puro caso. Per attenuare questo effetto, i sei metodi dotati di score visuale continuo sono confrontati anche **a parità di area selezionata (`top-10%` dei pixel)** rispetto al riferimento teorico casuale definito in `src/analysis/metrics.py` come $\mathrm{IoU}_{\mathrm{caso}} = \frac{c \cdot g}{c + g - c \cdot g}$, dove $c = \frac{\lvert M \rvert}{\lvert \Omega \rvert}$ e $g = \frac{\lvert G \rvert}{\lvert \Omega \rvert}$.
 
 ### Confronti statistici e analisi multimodale
 
-* **Confronto tra metodi (`top-10%`):** confronti appaiati tra i sei metodi a score continuo mediante test dei ranghi con segno di Wilcoxon, correlazione rango-biseriale (dimensione dell'effetto) e correzione sequenziale di Holm per confronti multipli.
-* **Correttezza della risposta:** confronto tra predizioni corrette ed errate mediante test U di Mann–Whitney a due code ($\delta$ di Cliff) sulle metriche spaziali e test esatto di Fisher sulla disponibilità di maschere non vuote, con correzione di Holm; l'incertezza è stimata con intervalli di confidenza al 95% di Wilson (proporzioni) e bootstrap (5.000 ricampionamenti).
+* **Confronto tra metodi (`top-10%`):** confronti appaiati tra i sei metodi a score continuo mediante test dei ranghi con segno di Wilcoxon, correlazione rango-biseriale come misura della dimensione dell'effetto e correzione sequenziale di Holm per confronti multipli.
+* **Correttezza della risposta:** confronto tra predizioni corrette ed errate mediante test $U$ di Mann-Whitney a due code con delta di Cliff ($\delta$) sulle metriche spaziali e test esatto di Fisher sulla disponibilità di maschere non vuote, con correzione di Holm; l'incertezza è stimata con intervalli di confidenza al 95% di Wilson (proporzioni) e bootstrap (5.000 ricampionamenti).
 * **Accordo spaziale e testuale tra metodi:** IoU a coppie tra le maschere visuali di metodi diversi (al netto del riferimento casuale) e correlazione di rango di Spearman ($\bar{\rho}$) per istanza sui token comuni della domanda ($\ge 5$ parole condivise), così da confrontare gli ordinamenti senza mescolare scale diverse.
-* **Analisi multimodale e tempi:** le grandezze multimodali sono analizzate nelle rispettive scale native (quote MM-SHAP, effetti di ablazione LIME/SHAP, tassi di flip visuale vs. testuale MMCE, ablazione top-10% RISE, interazioni MultiSHAP/DIME), insieme alle distribuzioni dei tempi di esecuzione per istanza.
+* **Analisi multimodale e tempi:** le grandezze multimodali sono analizzate nelle rispettive scale native (quote MM-SHAP, effetti di ablazione LIME/SHAP, tassi di flip visuale vs. testuale MMCE, curve Deletion/Insertion e ablazione top-10% RISE, interazioni MultiSHAP/DIME), insieme alle distribuzioni dei tempi di esecuzione per istanza.
 
 ---
 
@@ -236,7 +268,9 @@ xai-radiology-vqa/
 │       └── visualize_instance.py  # Figure qualitative su singola istanza
 │
 ├── docs/
-│   └── examples/                  # Esempi di figure qualitative e grafici comparativi
+│   └── examples/
+│       ├── methods/               # Figure qualitative per singolo metodo (Istanza #3)
+│       └── charts/                # Grafici comparativi sulle 64 istanze analizzate
 │
 └── notebooks/
     ├── 01_LIME.ipynb ... 08_DIME.ipynb
@@ -307,7 +341,7 @@ python 02_run_analysis.py \
     --example-instance 3
 ```
 
-È inoltre possibile rigenerare le figure qualitative per singola istanza direttamente dai file `.pkl` per indici specifici, intervalli o tutte le istanze (filtrando opzionalmente con `--method`):
+È inoltre possibile rigenerare le sole figure qualitative direttamente dai file `.pkl` per una singola istanza, un elenco, un intervallo o tutte le istanze (anche quando è stato eseguito un solo metodo, usando `--figures-only` o il suo alias `--single-instance` e filtrando opzionalmente con `--method`):
 
 ```bash
 python 02_run_analysis.py --config config.json --figures-only --instances 3,10,25
@@ -315,16 +349,6 @@ python 02_run_analysis.py --config config.json --figures-only --instances all --
 ```
 
 I risultati vengono salvati in `tables/` (`.csv`), `charts/` (`.png`, `.pdf`) e `single_method_figures/` (`.png`, `.pdf`).
-
-Per visualizzare una singola istanza quando è stato eseguito solo un metodo (o un sottoinsieme):
-
-```bash
-python 02_run_analysis.py \
-    --pkl-dir ./output_pkl \
-    --output-dir ./results \
-    --example-instance 3 \
-    --single-instance
-```
 
 ### 3. Notebook interattivi (Google Colab)
 
