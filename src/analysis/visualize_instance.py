@@ -46,11 +46,17 @@ def _word_barplot(ax, words: list[str], scores: list[float], title: str, xlabel:
     ax.set_title(title)
 
 
-def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3) -> None:
-    """Generate qualitative figures (original + all available XAI methods) for `sample_id`."""
+def visualize_full_instance(
+    pkl_root: Path,
+    output_dir: Path,
+    sample_id: int = 3,
+    methods: list[str] | None = None,
+) -> None:
+    """Generate qualitative figures (original + selected/available XAI methods) for `sample_id`."""
+    selected = set(methods) if methods else set(METHOD_ORDER)
     out_dir = output_dir / f"instance_ID{sample_id:02d}"
     d_ref = None
-    for method in METHOD_ORDER:
+    for method in [m for m in METHOD_ORDER if m in selected] + METHOD_ORDER:
         d_ref = load_method_pkl(pkl_root, method, sample_id)
         if d_ref is not None:
             break
@@ -84,7 +90,7 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
     save_figure(fig, out_dir, "00_original_GT")
 
     # 01 - LIME
-    d = load_method_pkl(pkl_root, "LIME", sample_id)
+    d = load_method_pkl(pkl_root, "LIME", sample_id) if "LIME" in selected else None
     if d is not None:
         m, _ = extract_visual_output("LIME", d)
         fig, ax = plt.subplots(figsize=(5.5, 5.0))
@@ -110,7 +116,7 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
         save_figure(fig, out_dir, "01_LIME_multimodal")
 
     # 02 - Anchors
-    d = load_method_pkl(pkl_root, "Anchors", sample_id)
+    d = load_method_pkl(pkl_root, "Anchors", sample_id) if "Anchors" in selected else None
     if d is not None:
         m, _ = extract_visual_output("Anchors", d)
         fig, ax = plt.subplots(figsize=(5.5, 5.0))
@@ -145,9 +151,27 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
             ax.set_title(f"Anchors — Anchor-removal stability (ID={sample_id})")
             fig.tight_layout()
             save_figure(fig, out_dir, "02_Anchors_multimodal")
+        else:
+            ai = d["anchor_image_data"]
+            p_orig = float(gi["probs0"][int(gi["pred_idx"])])
+            vals = [p_orig, float(ai["precision"]), float(at["precision"])]
+            labels = [
+                "Original\nProb.",
+                f"Visual Anchor\n(cov={ai['coverage']:.2f})",
+                f"Text Anchor\n(cov={at['coverage']:.2f})",
+            ]
+            fig, ax = plt.subplots(figsize=(5.5, 4.2))
+            bars = ax.bar(labels, vals, color=["#4c72b0", "#ff7f0e", "#dd8452"], alpha=0.85)
+            for b, v in zip(bars, vals):
+                ax.text(b.get_x() + b.get_width() / 2, v + 0.02, f"{v*100:.1f}%", ha="center", va="bottom", fontsize=9)
+            ax.set_ylim(0, 1.08)
+            ax.set_ylabel("Probability / Anchor Precision")
+            ax.set_title(f"Anchors — Visual vs. textual confidence (ID={sample_id})")
+            fig.tight_layout()
+            save_figure(fig, out_dir, "02_Anchors_multimodal")
 
     # 03 - MMCE
-    d = load_method_pkl(pkl_root, "MMCE", sample_id)
+    d = load_method_pkl(pkl_root, "MMCE", sample_id) if "MMCE" in selected else None
     if d is not None:
         cd = d["counterfactual_data"]
         m, _ = extract_visual_output("MMCE", d)
@@ -186,7 +210,7 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
         save_figure(fig, out_dir, "03_MMCE_multimodal")
 
     # 04 - SHAP
-    d = load_method_pkl(pkl_root, "SHAP", sample_id)
+    d = load_method_pkl(pkl_root, "SHAP", sample_id) if "SHAP" in selected else None
     if d is not None:
         _, sm = extract_visual_output("SHAP", d)
         fig, ax = plt.subplots(figsize=(5.8, 5.0))
@@ -214,7 +238,7 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
         save_figure(fig, out_dir, "04_SHAP_multimodal")
 
     # 05 - MultiSHAP
-    d = load_method_pkl(pkl_root, "MultiSHAP", sample_id)
+    d = load_method_pkl(pkl_root, "MultiSHAP", sample_id) if "MultiSHAP" in selected else None
     if d is not None:
         _, sm = extract_visual_output("MultiSHAP", d)
         ic = np.asarray(d["iccs_matrix"], dtype=float)
@@ -244,7 +268,7 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
         save_figure(fig, out_dir, "05_MultiSHAP_multimodal")
 
     # 06 - MM-SHAP
-    d = load_method_pkl(pkl_root, "MM-SHAP", sample_id)
+    d = load_method_pkl(pkl_root, "MM-SHAP", sample_id) if "MM-SHAP" in selected else None
     if d is not None:
         _, sm = extract_visual_output("MM-SHAP", d)
         fig, ax = plt.subplots(figsize=(5.8, 5.0))
@@ -273,7 +297,7 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
         save_figure(fig, out_dir, "06_MM-SHAP_multimodal")
 
     # 07 - RISE
-    d = load_method_pkl(pkl_root, "RISE", sample_id)
+    d = load_method_pkl(pkl_root, "RISE", sample_id) if "RISE" in selected else None
     if d is not None:
         _, hm = extract_visual_output("RISE", d)
         fig, ax = plt.subplots(figsize=(5.8, 5.0))
@@ -297,7 +321,7 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
         save_figure(fig, out_dir, "07_RISE_fidelity_ablation")
 
     # 08 - DIME
-    d = load_method_pkl(pkl_root, "DIME", sample_id)
+    d = load_method_pkl(pkl_root, "DIME", sample_id) if "DIME" in selected else None
     if d is not None:
         seg = d["segments"]
         hm_mi = np.zeros(seg.shape, dtype=float)
