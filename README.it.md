@@ -7,7 +7,7 @@
 > **Progetto di Tesi di Laurea Magistrale in Ingegneria Informatica**\
 > Università degli Studi di Napoli Federico II, Scuola Politecnica e delle Scienze di Base
 
-Framework modulare sviluppato in **Python** per l'applicazione e la valutazione comparativa di **otto metodi di Explainable Artificial Intelligence (XAI)** (tra cui **MMCE**, un metodo controfattuale multimodale originale sviluppato da zero) sul modello Vision-Language **MedGemma-4b-it**, nell'ambito del *Visual Question Answering* (VQA) radiologico.
+Framework modulare sviluppato in **Python** per l'applicazione e la valutazione comparativa di **otto metodi di Explainable Artificial Intelligence (XAI)**, tra cui **MMCE**, un metodo controfattuale multimodale originale sviluppato da zero, sul modello Vision-Language **MedGemma-4b-it**, nell'ambito del *Visual Question Answering* (VQA) radiologico.
 
 L'architettura separa la generazione delle spiegazioni su GPU/HPC dalla valutazione quantitativa, dal confronto statistico e dalla visualizzazione qualitativa su CPU rispetto alle annotazioni cliniche di **RadiologyMC**.
 
@@ -69,7 +69,7 @@ Tutti gli otto metodi sono integrati con **MedGemma-4b-it** attraverso la stessa
 | 5 | **MultiSHAP** | Analisi delle interazioni cross-modali | [WGLab/MultiSHAP](https://github.com/WGLab/MultiSHAP) | Reimplementazione | Matrice di interazione patch–parola ($I_{\mathrm{CCS}}$) via campionamento Monte Carlo |
 | 6 | **MM-SHAP** | Attribuzione multimodale | [jornjan/mmshap-XAI2024](https://github.com/jornjan/mmshap-XAI2024) | Integrazione | Attribuzioni visuali e testuali, importanza relativa delle modalità ($V\text{-SHAP}$ / $T\text{-SHAP}$) |
 | 7 | **RISE** | Salienza visuale perturbativa | [eclique/RISE](https://github.com/eclique/RISE) | Reimplementazione | Mappa di salienza, curve Deletion/Insertion (AUC) e ablazione top-10% |
-| 8 | **DIME** | Decomposizione multimodale | [pliang279/MultimodalExplanation](https://github.com/pliang279/MultimodalExplanation) | Reimplementazione | Contributi unimodali (UC) e interazioni multimodali (MI) |
+| 8 | **DIME** | Decomposizione multimodale | [lvyiwei1/DIME](https://github.com/lvyiwei1/DIME) | Reimplementazione | Contributi unimodali (UC) e interazioni multimodali (MI) |
 
 > **\*MMCE (*Minimal Multimodal Counterfactual Explanations*)** è un metodo controfattuale multimodale originale progettato e implementato da zero in questo lavoro. Pur ispirandosi al principio generale di minimalità delle spiegazioni controfattuali introdotto in letteratura da Wachter et al. (2017), introduce una specifica procedura algoritmica greedy per il VQA che perturba progressivamente superpixel SLIC dell'immagine e token della domanda fino a indurre il cambio di predizione del modello.
 
@@ -100,7 +100,7 @@ Le bounding box della Ground Truth di RadiologyMC identificano **regioni radiolo
 
 * **Rilevanza clinica:** l'area anatomica o patologica annotata dagli esperti di radiologia (Ground Truth).
 * **Coerenza spaziale:** la sovrapposizione geometrica tra la maschera prodotta dal metodo XAI e la Ground Truth.
-* **Fedeltà al modello:** la capacità della spiegazione di riflettere l'effettivo comportamento decisionale di MedGemma-4b-it (valutata tramite perturbazioni, curve Deletion/Insertion, ablazioni e flip controfattuali). Una maggiore sovrapposizione con la Ground Truth non costituisce quindi prova automatica di maggiore fedeltà al modello.
+* **Fedeltà al modello:** la capacità della spiegazione di riflettere l'effettivo comportamento decisionale di MedGemma-4b-it, valutata tramite perturbazioni, curve Deletion/Insertion, ablazioni e flip controfattuali. Una maggiore sovrapposizione con la Ground Truth non costituisce quindi prova automatica di maggiore fedeltà al modello.
 
 Indicando con $M$ l'insieme dei pixel selezionati dal metodo XAI, con $G$ l'unione dei pixel della Ground Truth e con $\Omega$ l'insieme dei pixel dell'immagine:
 
@@ -186,16 +186,19 @@ flowchart TD
 
 Di seguito sono riportati alcuni esempi di risultati generati direttamente da `02_run_analysis.py` sul benchmark **RadiologyMC** (`N = 64` istanze analizzate).
 
-### Esempio qualitativo su singola istanza (Istanza #3, Abdominal X-ray)
+### Esempio qualitativo su singola istanza: Istanza #3 (*Abdominal X-ray*)
 
-> **Domanda:** *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"*  
-> **Opzioni:** `Caecal volvulus` · `Sigmoid volvulus` · `Small bowel obstruction` · `Perforation` · `Normal`  
-> **Ground Truth:** `Caecal volvulus` | **Predizione MedGemma-4b-it:** `Small bowel obstruction` (`85,2%`; `Sigmoid volvulus`: `14,8%`)
-
-#### Immagine di input, Bounding Box di Ground Truth e probabilità del modello
+| Campo | Contenuto |
+| --- | --- |
+| **Domanda** | *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"* |
+| **Opzioni** | A. Caecal volvulus, B. Sigmoid volvulus, C. Small bowel obstruction, D. Perforation, E. Normal |
+| **Ground Truth** | **Caecal volvulus** |
+| **Predizione MedGemma-4b-it** | **Small bowel obstruction** (`85,2%`), seguita da *Sigmoid volvulus* (`14,8%`) |
 
 <p align="center">
   <img src="docs/examples/methods/00_original_GT.png" alt="Istanza 3: radiografia addominale originale con bounding box Ground Truth e probabilità di MedGemma" width="80%">
+  <br/>
+  <em>Immagine radiologica di input con bounding box di Ground Truth (in verde) e distribuzione di probabilità predetta da MedGemma-4b-it.</em>
 </p>
 
 #### Output per singolo metodo (1–8: componente visuale, testuale e analisi multimodale)
@@ -341,7 +344,7 @@ python 02_run_analysis.py \
     --example-instance 3
 ```
 
-È inoltre possibile rigenerare le sole figure qualitative direttamente dai file `.pkl` per una singola istanza, un elenco, un intervallo o tutte le istanze (anche quando è stato eseguito un solo metodo, usando `--figures-only` o il suo alias `--single-instance` e filtrando opzionalmente con `--method`):
+È inoltre possibile rigenerare le sole figure qualitative direttamente dai file `.pkl` per una singola istanza, un elenco, un intervallo o tutte le istanze, anche quando è stato eseguito un solo metodo, usando `--figures-only` o il suo alias `--single-instance` e filtrando opzionalmente con `--method`:
 
 ```bash
 python 02_run_analysis.py --config config.json --figures-only --instances 3,10,25
@@ -352,7 +355,7 @@ I risultati vengono salvati in `tables/` (`.csv`), `charts/` (`.png`, `.pdf`) e 
 
 ### 3. Notebook interattivi (Google Colab)
 
-La directory `notebooks/` raccoglie notebook Jupyter pronti per **Google Colab** (con installazione delle dipendenze e montaggio di Google Drive nelle prime celle), pensati per **sviluppo del framework, prototipazione e test rapido**:
+La directory `notebooks/` raccoglie notebook Jupyter pronti per **Google Colab**, con installazione delle dipendenze e montaggio di Google Drive nelle prime celle, pensati per **sviluppo del framework, prototipazione e test rapido**:
 
 * `01_LIME.ipynb` – `08_DIME.ipynb`: esempi interattivi dedicati a ciascun metodo XAI su singole istanze.
 * `Analisi_e_confronto.ipynb`: versione interattiva della pipeline di valutazione quantitativa.
@@ -365,4 +368,4 @@ Per eseguirli su **Google Colab**, selezionare un runtime **GPU** (*Runtime → 
 
 ## Licenza
 
-Questo progetto è distribuito con licenza **MIT** (vedi [LICENSE](LICENSE) per i dettagli).
+Questo progetto è distribuito con licenza **MIT**; vedi [LICENSE](LICENSE) per i dettagli.

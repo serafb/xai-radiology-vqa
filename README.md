@@ -7,7 +7,7 @@
 > **Master's Thesis Project in Computer Engineering**\
 > Università degli Studi di Napoli Federico II, Scuola Politecnica e delle Scienze di Base
 
-A modular **Python** framework for applying and comparatively evaluating **eight Explainable Artificial Intelligence (XAI) methods** (including **MMCE**, an original multimodal counterfactual method developed from scratch) on the **MedGemma-4b-it** Vision-Language model in radiological *Visual Question Answering* (VQA).
+A modular **Python** framework for applying and comparatively evaluating **eight Explainable Artificial Intelligence (XAI) methods**, including **MMCE**, an original multimodal counterfactual method developed from scratch, on the **MedGemma-4b-it** Vision-Language model in radiological *Visual Question Answering* (VQA).
 
 The architecture decouples GPU/HPC explanation generation from CPU-based quantitative evaluation, statistical comparison, and qualitative visualization against clinical Ground Truth annotations from **RadiologyMC**.
 
@@ -69,7 +69,7 @@ All eight methods are integrated with **MedGemma-4b-it** through the same probab
 | 5 | **MultiSHAP** | Cross-modal interaction analysis | [WGLab/MultiSHAP](https://github.com/WGLab/MultiSHAP) | Reimplementation | Patch–word interaction matrix ($I_{\mathrm{CCS}}$) via Monte Carlo sampling |
 | 6 | **MM-SHAP** | Multimodal attribution | [jornjan/mmshap-XAI2024](https://github.com/jornjan/mmshap-XAI2024) | Integration | Visual and textual attributions, relative modality importance ($V\text{-SHAP}$ / $T\text{-SHAP}$) |
 | 7 | **RISE** | Perturbative visual saliency | [eclique/RISE](https://github.com/eclique/RISE) | Reimplementation | Saliency map, Deletion/Insertion curves (AUC), and top-10% ablation |
-| 8 | **DIME** | Multimodal decomposition | [pliang279/MultimodalExplanation](https://github.com/pliang279/MultimodalExplanation) | Reimplementation | Unimodal contributions (UC) and multimodal interactions (MI) |
+| 8 | **DIME** | Multimodal decomposition | [lvyiwei1/DIME](https://github.com/lvyiwei1/DIME) | Reimplementation | Unimodal contributions (UC) and multimodal interactions (MI) |
 
 > **\*MMCE (*Minimal Multimodal Counterfactual Explanations*)** is an original multimodal counterfactual method designed and implemented from scratch in this work. While inspired by the general counterfactual minimality principle introduced by Wachter et al. (2017), it introduces a dedicated greedy algorithmic procedure for VQA that progressively perturbs SLIC image superpixels and question tokens until inducing a prediction flip in the model.
 
@@ -100,7 +100,7 @@ RadiologyMC Ground Truth bounding boxes annotate **clinically relevant radiologi
 
 * **Clinical relevance:** the anatomical or pathological area annotated by radiology experts (Ground Truth).
 * **Spatial consistency:** the geometric overlap between the XAI explanation mask and the Ground Truth.
-* **Model faithfulness:** the extent to which an explanation reflects MedGemma-4b-it's actual decision behavior (evaluated via perturbations, Deletion/Insertion curves, ablations, and counterfactual flips). Higher overlap with the Ground Truth is therefore not automatic evidence of higher faithfulness to the model.
+* **Model faithfulness:** the extent to which an explanation reflects MedGemma-4b-it's actual decision behavior, evaluated via perturbations, Deletion/Insertion curves, ablations, and counterfactual flips. Higher overlap with the Ground Truth is therefore not automatic evidence of higher faithfulness to the model.
 
 Let $M$ be the set of pixels selected by the XAI method, $G$ the union of Ground Truth pixels, and $\Omega$ the set of all image pixels:
 
@@ -186,16 +186,19 @@ flowchart TD
 
 Below are sample outputs produced directly by `02_run_analysis.py` on the **RadiologyMC** benchmark (`N = 64` evaluated instances).
 
-### Single-Instance Qualitative Walkthrough (Instance #3, Abdominal X-ray)
+### Single-Instance Qualitative Walkthrough: Instance #3 (*Abdominal X-ray*)
 
-> **Question:** *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"*  
-> **Options:** `Caecal volvulus` · `Sigmoid volvulus` · `Small bowel obstruction` · `Perforation` · `Normal`  
-> **Ground Truth:** `Caecal volvulus` | **MedGemma-4b-it Prediction:** `Small bowel obstruction` (`85.2%`; `Sigmoid volvulus`: `14.8%`)
-
-#### Input Image, Ground Truth Bounding Box, and Model Probabilities
+| Field | Value |
+| --- | --- |
+| **Question** | *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"* |
+| **Options** | A. Caecal volvulus, B. Sigmoid volvulus, C. Small bowel obstruction, D. Perforation, E. Normal |
+| **Ground Truth** | **Caecal volvulus** |
+| **MedGemma-4b-it Prediction** | **Small bowel obstruction** (`85.2%`), followed by *Sigmoid volvulus* (`14.8%`) |
 
 <p align="center">
   <img src="docs/examples/methods/00_original_GT.png" alt="Instance 3 original Abdominal X-ray with Ground Truth bounding box and MedGemma probabilities" width="80%">
+  <br/>
+  <em>Input radiological image with clinical Ground Truth bounding box (green) and probability distribution predicted by MedGemma-4b-it.</em>
 </p>
 
 #### Method-by-Method Outputs (1–8: Visual, Textual & Multimodal Analysis)
@@ -341,7 +344,7 @@ python 02_run_analysis.py \
     --example-instance 3
 ```
 
-You can also regenerate per-instance qualitative figures only directly from saved `.pkl` files for a single instance, a list, a range, or all instances (even when only a single method has been run, using `--figures-only` or its alias `--single-instance`, and optionally filtering by `--method`):
+You can also regenerate per-instance qualitative figures only directly from saved `.pkl` files for a single instance, a list, a range, or all instances, even when only a single method has been run, using `--figures-only` or its alias `--single-instance`, and optionally filtering by `--method`:
 
 ```bash
 python 02_run_analysis.py --config config.json --figures-only --instances 3,10,25
@@ -352,17 +355,17 @@ Results are saved in `tables/` (`.csv`), `charts/` (`.png`, `.pdf`), and `single
 
 ### 3. Interactive Notebooks (Google Colab)
 
-The `notebooks/` directory contains Colab-ready Jupyter notebooks (installing dependencies and mounting Google Drive in the opening cells) for **framework development, prototyping, and rapid testing**:
+The `notebooks/` directory contains Colab-ready Jupyter notebooks, installing dependencies and mounting Google Drive in the opening cells, for **framework development, prototyping, and rapid testing**:
 
 * `01_LIME.ipynb` – `08_DIME.ipynb`: standalone interactive examples for each XAI method on individual instances.
 * `Analisi_e_confronto.ipynb`: interactive version of the quantitative analysis pipeline.
 
 To run them on **Google Colab**, select a **GPU** runtime (*Runtime → Change runtime type → GPU*) and store your `HF_TOKEN` in Colab **Secrets**.
 
-> **Note on Colab limits:** performance may be suboptimal with heavy parameter configurations, and Colab's session/VRAM limits may not be sufficient to process multiple instances or multiple methods in one run. On Colab, it is recommended to test **one method on one instance at a time** and adjust perturbation/sample parameters as needed. For full, reproducible batch runs (provided an adequate GPU environment or HPC cluster is available), use the CLI scripts `01_run_xai.py` and `02_run_analysis.py`.
+> **Note on Colab limits:** performance may be suboptimal with heavy parameter configurations, and Colab's session/VRAM limits may not be sufficient to process multiple instances or multiple methods in one run. On Colab, it is recommended to test **one method on one instance at a time** and adjust perturbation/sample parameters as needed. For full, reproducible batch runs, provided an adequate GPU environment or HPC cluster is available, use the CLI scripts `01_run_xai.py` and `02_run_analysis.py`.
 
 ---
 
 ## License
 
-This project is distributed under the **MIT** License (see [LICENSE](LICENSE) for details).
+This project is distributed under the **MIT** License; see [LICENSE](LICENSE) for details.
