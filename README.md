@@ -152,30 +152,32 @@ flowchart TD
 
 Below are sample outputs produced directly by `02_run_analysis.py` on the **RadiologyMC** benchmark (`N = 64` evaluated instances).
 
-### Single-Instance Qualitative Explanations (Instance #3)
+### Single-Instance Qualitative Walkthrough (Instance #3 — Abdominal X-ray)
+
+> **Question:** *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"*  
+> **Options:** `Caecal volvulus` · `Sigmoid volvulus` · `Small bowel obstruction` · `Perforation` · `Normal`  
+> **Ground Truth:** `Caecal volvulus` | **MedGemma-4b-it Prediction:** `Small bowel obstruction` (`85.2%`; `Sigmoid volvulus`: `14.8%`)
+
+#### Input Image, Ground Truth Bounding Box, and Model Probabilities
 
 <p align="center">
-  <img src="docs/examples/methods/00_original_GT.png" alt="Original radiological image with Ground Truth" width="75%">
+  <img src="docs/examples/methods/00_original_GT.png" alt="Instance 3 original Abdominal X-ray with Ground Truth bounding box and MedGemma probabilities" width="80%">
 </p>
 
-Representative visual explanations on the same radiological instance (green box = clinical Ground Truth):
+#### Method-by-Method Outputs (1–8: Visual Explanation & Multimodal Analysis)
 
-| LIME | MMCE (Counterfactual) |
-| :---: | :---: |
-| ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) |
-| **RISE (Saliency)** | **DIME (Unimodal & Interaction)** |
-| ![RISE visual](docs/examples/methods/07_RISE_visual.png) | ![DIME visual](docs/examples/methods/08_DIME_visual.png) |
+Each method is shown in order (`1`–`8`), pairing its visual explanation (green box = clinical Ground Truth) with its native multimodal output or custom multimodal/fidelity extension:
 
-<details>
-<summary>Show remaining methods on Instance #3 (Anchors, SHAP, MultiSHAP, MM-SHAP)</summary>
-
-| Anchors | SHAP |
-| :---: | :---: |
-| ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) |
-| **MultiSHAP** | **MM-SHAP** |
-| ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) |
-
-</details>
+| # | Method | Visual Explanation | Multimodal Analysis / Extension |
+| :-: | --- | :---: | :---: |
+| **1** | **LIME** | ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![LIME multimodal ablation](docs/examples/methods/01_LIME_multimodal.png)<br/>*Custom visual/textual ablation extension* |
+| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png)<br/>*Textual anchor rule & stability* |
+| **3** | **MMCE** | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) | ![MMCE multimodal](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Visual vs. textual counterfactual flip* |
+| **4** | **SHAP** | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) | ![SHAP multimodal ablation](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Custom visual/textual ablation extension* |
+| **5** | **MultiSHAP** | ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP multimodal](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Patch–word cross-modal interaction* |
+| **6** | **MM-SHAP** | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP multimodal](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Modality shares ($V\text{-SHAP}$ / $T\text{-SHAP}$)* |
+| **7** | **RISE** | ![RISE visual](docs/examples/methods/07_RISE_visual.png) | ![RISE fidelity and ablation](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Deletion/Insertion curves & top-10% ablation* |
+| **8** | **DIME** | ![DIME visual](docs/examples/methods/08_DIME_visual.png) | ![DIME multimodal](docs/examples/methods/08_DIME_multimodal.png)<br/>*Unimodal (UC) vs. Multimodal Interaction (MI)* |
 
 ### Comparative Evaluation Summary (64 Instances)
 

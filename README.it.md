@@ -152,30 +152,32 @@ flowchart TD
 
 Di seguito sono riportati alcuni esempi di risultati generati direttamente da `02_run_analysis.py` sul benchmark **RadiologyMC** (`N = 64` istanze analizzate).
 
-### Spiegazioni qualitative su singola istanza (Istanza #3)
+### Esempio qualitativo su singola istanza (Istanza #3 — Abdominal X-ray)
+
+> **Domanda:** *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"*  
+> **Opzioni:** `Caecal volvulus` · `Sigmoid volvulus` · `Small bowel obstruction` · `Perforation` · `Normal`  
+> **Ground Truth:** `Caecal volvulus` | **Predizione MedGemma-4b-it:** `Small bowel obstruction` (`85,2%`; `Sigmoid volvulus`: `14,8%`)
+
+#### Immagine di input, Bounding Box di Ground Truth e probabilità del modello
 
 <p align="center">
-  <img src="docs/examples/methods/00_original_GT.png" alt="Immagine radiologica originale con Ground Truth" width="75%">
+  <img src="docs/examples/methods/00_original_GT.png" alt="Istanza 3: radiografia addominale originale con bounding box Ground Truth e probabilità di MedGemma" width="80%">
 </p>
 
-Esempi di spiegazioni visuali sulla stessa istanza radiologica (riquadro verde = Ground Truth clinica):
+#### Output per singolo metodo (1–8: spiegazione visuale e analisi multimodale)
 
-| LIME | MMCE (Controfattuale) |
-| :---: | :---: |
-| ![LIME visivo](docs/examples/methods/01_LIME_visual.png) | ![MMCE visivo](docs/examples/methods/03_MMCE_visual.png) |
-| **RISE (Salienza)** | **DIME (Unimodale e Interazione)** |
-| ![RISE visivo](docs/examples/methods/07_RISE_visual.png) | ![DIME visivo](docs/examples/methods/08_DIME_visual.png) |
+I metodi sono presentati nell'ordine `1`–`8`, affiancando alla spiegazione visuale (riquadro verde = Ground Truth clinica) il corrispondente output multimodale nativo o l'estensione multimodale/di fedeltà introdotta nel framework:
 
-<details>
-<summary>Mostra gli altri metodi sull'Istanza #3 (Anchors, SHAP, MultiSHAP, MM-SHAP)</summary>
-
-| Anchors | SHAP |
-| :---: | :---: |
-| ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![SHAP visivo](docs/examples/methods/04_SHAP_visual.png) |
-| **MultiSHAP** | **MM-SHAP** |
-| ![MultiSHAP visivo](docs/examples/methods/05_MultiSHAP_visual.png) | ![MM-SHAP visivo](docs/examples/methods/06_MM-SHAP_visual.png) |
-
-</details>
+| # | Metodo | Spiegazione visuale | Analisi multimodale / Estensione |
+| :-: | --- | :---: | :---: |
+| **1** | **LIME** | ![LIME visivo](docs/examples/methods/01_LIME_visual.png) | ![LIME ablazione multimodale](docs/examples/methods/01_LIME_multimodal.png)<br/>*Estensione di ablazione visuale/testuale* |
+| **2** | **Anchors** | ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![Anchors regola testuale](docs/examples/methods/02_Anchors_textual.png)<br/>*Regola testuale e stabilità dell'ancora* |
+| **3** | **MMCE** | ![MMCE visivo](docs/examples/methods/03_MMCE_visual.png) | ![MMCE multimodale](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Confronto flip controfattuale visivo vs. testuale* |
+| **4** | **SHAP** | ![SHAP visivo](docs/examples/methods/04_SHAP_visual.png) | ![SHAP ablazione multimodale](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Estensione di ablazione visuale/testuale* |
+| **5** | **MultiSHAP** | ![MultiSHAP visivo](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP multimodale](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Interazioni cross-modali patch–parola* |
+| **6** | **MM-SHAP** | ![MM-SHAP visivo](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP multimodale](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Quote delle modalità ($V\text{-SHAP}$ / $T\text{-SHAP}$)* |
+| **7** | **RISE** | ![RISE visivo](docs/examples/methods/07_RISE_visual.png) | ![RISE fedeltà e ablazione](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Curve Deletion/Insertion e ablazione top-10%* |
+| **8** | **DIME** | ![DIME visivo](docs/examples/methods/08_DIME_visual.png) | ![DIME multimodale](docs/examples/methods/08_DIME_multimodal.png)<br/>*Contributo unimodale (UC) vs. interazione (MI)* |
 
 ### Riepilogo della valutazione comparativa (64 istanze)
 
