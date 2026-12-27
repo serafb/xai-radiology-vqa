@@ -132,6 +132,20 @@ def visualize_full_instance(pkl_root: Path, output_dir: Path, sample_id: int = 3
         ax.set_title(f"Anchors — Textual rule (ID={sample_id})")
         save_figure(fig, out_dir, "02_Anchors_textual")
 
+        if "multimodal_results" in d:
+            mr = d["multimodal_results"]
+            fig, ax = plt.subplots(figsize=(5.5, 4.2))
+            ax.bar(
+                ["p_full", "p_no_V", "p_no_T", "p_none"],
+                [mr["p_full"], mr["p_no_v"], mr["p_no_t"], mr["p_none"]],
+                color="#ff7f0e", alpha=0.8,
+            )
+            ax.set_ylim(0, 1.05)
+            ax.set_ylabel("p(predicted class)")
+            ax.set_title(f"Anchors — Anchor-removal stability (ID={sample_id})")
+            fig.tight_layout()
+            save_figure(fig, out_dir, "02_Anchors_multimodal")
+
     # 03 - MMCE
     d = load_method_pkl(pkl_root, "MMCE", sample_id)
     if d is not None:
