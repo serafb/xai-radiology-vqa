@@ -102,7 +102,7 @@ Below are sample outputs produced directly by `02_run_analysis.py` on the **Radi
 
 | Field | Value |
 | --- | --- |
-| **Input Image** | <img src="docs/examples/methods/00_input_clean.png" alt="Instance 3 clean Abdominal X-ray without bounding boxes" width="240"> |
+| **Input Image** | <img src="docs/examples/methods/00_input_clean.png" alt="Instance 3 clean Abdominal X-ray without bounding boxes" width="170"> |
 | **Question** | *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"* |
 | **Options** | A. Caecal volvulus, B. Sigmoid volvulus, C. Small bowel obstruction, D. Perforation, E. Normal |
 
@@ -111,7 +111,7 @@ Below are sample outputs produced directly by `02_run_analysis.py` on the **Radi
 | Field | Value |
 | --- | --- |
 | **Ground Truth** | **Caecal volvulus** |
-| **Ground Truth Bounding Boxes** | <img src="docs/examples/methods/00_gt_boxes.png" alt="Instance 3 Abdominal X-ray with clinical Ground Truth bounding boxes" width="240"> |
+| **Ground Truth Bounding Boxes** | <img src="docs/examples/methods/00_gt_boxes.png" alt="Instance 3 Abdominal X-ray with clinical Ground Truth bounding boxes" width="170"> |
 | **Explanation (RadiologyMC)** | *"The large bowel is massively dilated, the caecal pole is displaced and the right iliac fossa (RIF) is devoid of bowel gas. These are typical appearances of caecal volvulus."* |
 | **MedGemma-4b-it Prediction** | **Small bowel obstruction** (`85.2%`), followed by *Sigmoid volvulus* (`14.8%`) |
 

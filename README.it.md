@@ -102,7 +102,7 @@ Di seguito sono riportati alcuni esempi di risultati generati direttamente da `0
 
 | Campo | Contenuto |
 | --- | --- |
-| **Immagine di input** | <img src="docs/examples/methods/00_input_clean.png" alt="Istanza 3: radiografia addominale originale senza bounding box" width="240"> |
+| **Immagine di input** | <img src="docs/examples/methods/00_input_clean.png" alt="Istanza 3: radiografia addominale originale senza bounding box" width="170"> |
 | **Domanda** | *"Patient with abdominal pain, vomiting, and constipation. What is the radiological diagnosis?"* |
 | **Opzioni** | A. Caecal volvulus, B. Sigmoid volvulus, C. Small bowel obstruction, D. Perforation, E. Normal |
 
@@ -111,7 +111,7 @@ Di seguito sono riportati alcuni esempi di risultati generati direttamente da `0
 | Campo | Contenuto |
 | --- | --- |
 | **Ground Truth** | **Caecal volvulus** |
-| **Bounding Box Ground Truth** | <img src="docs/examples/methods/00_gt_boxes.png" alt="Istanza 3: radiografia addominale con bounding box di Ground Truth in verde" width="240"> |
+| **Bounding Box Ground Truth** | <img src="docs/examples/methods/00_gt_boxes.png" alt="Istanza 3: radiografia addominale con bounding box di Ground Truth in verde" width="170"> |
 | **Spiegazione (RadiologyMC)** | *"The large bowel is massively dilated, the caecal pole is displaced and the right iliac fossa (RIF) is devoid of bowel gas. These are typical appearances of caecal volvulus."* |
 | **Predizione MedGemma-4b-it** | **Small bowel obstruction** (`85,2%`), seguita da *Sigmoid volvulus* (`14,8%`) |
 
