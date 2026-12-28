@@ -111,13 +111,14 @@ Below are sample outputs produced directly by `02_run_analysis.py` on the **Radi
 | Field | Value |
 | --- | --- |
 | **Ground Truth** | **Caecal volvulus** |
+| **Ground Truth Bounding Boxes** | <img src="docs/examples/methods/00_gt_boxes.png" alt="Instance 3 Abdominal X-ray with clinical Ground Truth bounding boxes" width="240"> |
 | **Explanation (RadiologyMC)** | *"The large bowel is massively dilated, the caecal pole is displaced and the right iliac fossa (RIF) is devoid of bowel gas. These are typical appearances of caecal volvulus."* |
 | **MedGemma-4b-it Prediction** | **Small bowel obstruction** (`85.2%`), followed by *Sigmoid volvulus* (`14.8%`) |
 
 <p align="center">
-  <img src="docs/examples/methods/00_original_GT.png" alt="Instance 3 original Abdominal X-ray with Ground Truth bounding box and MedGemma probabilities" width="80%">
+  <img src="docs/examples/methods/00_pred_probs.png" alt="Probability distribution predicted by MedGemma-4b-it on Instance 3" width="65%">
   <br/>
-  <em>Input radiological image with clinical Ground Truth bounding boxes (green) and probability distribution predicted by MedGemma-4b-it.</em>
+  <em>Probability distribution predicted by MedGemma-4b-it across the five answer options.</em>
 </p>
 
 #### Method-by-Method Outputs (1–8: Visual, Textual & Multimodal Analysis)
@@ -126,14 +127,14 @@ Each method is shown in order (`1`–`8`), displaying its visual explanation (gr
 
 | # | Method | Visual | Textual | Multimodal |
 | :-: | --- | :---: | :---: | :---: |
-| **1** | **LIME** | ![LIME visual](docs/examples/methods/01_LIME_visual.png) | ![LIME textual](docs/examples/methods/01_LIME_textual.png) | ![LIME multimodal ablation](docs/examples/methods/01_LIME_multimodal.png)<br/>*Custom visual/textual ablation* |
-| **2** | **Anchors** | ![Anchors visual](docs/examples/methods/02_Anchors_visual.png) | ![Anchors textual rule](docs/examples/methods/02_Anchors_textual.png) | ![Anchors visual vs textual confidence](docs/examples/methods/02_Anchors_multimodal.png)<br/>*Visual vs. textual anchor confidence* |
-| **3** | **MMCE** | ![MMCE visual](docs/examples/methods/03_MMCE_visual.png) | ![MMCE textual](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodal](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Visual vs. textual counterfactual flip* |
-| **4** | **SHAP** | ![SHAP visual](docs/examples/methods/04_SHAP_visual.png) | ![SHAP textual](docs/examples/methods/04_SHAP_textual.png) | ![SHAP multimodal ablation](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Custom visual/textual ablation* |
-| **5** | **MultiSHAP** | ![MultiSHAP visual](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP textual](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodal](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Patch–word cross-modal interaction* |
-| **6** | **MM-SHAP** | ![MM-SHAP visual](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP textual](docs/examples/methods/06_MM-SHAP_textual.png) | ![MM-SHAP multimodal](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Modality shares (V-SHAP / T-SHAP)* |
-| **7** | **RISE** | ![RISE visual](docs/examples/methods/07_RISE_visual.png)<br/>![RISE fidelity and ablation](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Saliency map & Deletion/Insertion fidelity* | —<br/>*(visual-only)* | —<br/>*(not applicable)* |
-| **8** | **DIME** | ![DIME visual](docs/examples/methods/08_DIME_visual.png) | ![DIME textual](docs/examples/methods/08_DIME_textual.png) | ![DIME multimodal](docs/examples/methods/08_DIME_multimodal.png)<br/>*Unimodal (UC) vs. Interaction (MI)* |
+| **1** | **LIME** | <img src="docs/examples/methods/01_LIME_visual.png" alt="LIME visual" width="210"> | <img src="docs/examples/methods/01_LIME_textual.png" alt="LIME textual" width="250"> | <img src="docs/examples/methods/01_LIME_multimodal.png" alt="LIME multimodal ablation" width="250"><br/>*Custom visual/textual ablation* |
+| **2** | **Anchors** | <img src="docs/examples/methods/02_Anchors_visual.png" alt="Anchors visual" width="210"> | <img src="docs/examples/methods/02_Anchors_textual.png" alt="Anchors textual rule" width="250"> | <img src="docs/examples/methods/02_Anchors_multimodal.png" alt="Anchors visual vs textual confidence" width="250"><br/>*Visual vs. textual anchor confidence* |
+| **3** | **MMCE** | <img src="docs/examples/methods/03_MMCE_visual.png" alt="MMCE visual" width="210"> | <img src="docs/examples/methods/03_MMCE_textual.png" alt="MMCE textual" width="250"> | <img src="docs/examples/methods/03_MMCE_multimodal.png" alt="MMCE multimodal" width="250"><br/>*Visual vs. textual counterfactual flip* |
+| **4** | **SHAP** | <img src="docs/examples/methods/04_SHAP_visual.png" alt="SHAP visual" width="210"> | <img src="docs/examples/methods/04_SHAP_textual.png" alt="SHAP textual" width="250"> | <img src="docs/examples/methods/04_SHAP_multimodal.png" alt="SHAP multimodal ablation" width="250"><br/>*Custom visual/textual ablation* |
+| **5** | **MultiSHAP** | <img src="docs/examples/methods/05_MultiSHAP_visual.png" alt="MultiSHAP visual" width="210"> | <img src="docs/examples/methods/05_MultiSHAP_textual.png" alt="MultiSHAP textual" width="250"> | <img src="docs/examples/methods/05_MultiSHAP_multimodal.png" alt="MultiSHAP multimodal" width="250"><br/>*Patch–word cross-modal interaction* |
+| **6** | **MM-SHAP** | <img src="docs/examples/methods/06_MM-SHAP_visual.png" alt="MM-SHAP visual" width="210"> | <img src="docs/examples/methods/06_MM-SHAP_textual.png" alt="MM-SHAP textual" width="250"> | <img src="docs/examples/methods/06_MM-SHAP_multimodal.png" alt="MM-SHAP multimodal" width="250"><br/>*Modality shares (V-SHAP / T-SHAP)* |
+| **7** | **RISE** | <img src="docs/examples/methods/07_RISE_visual.png" alt="RISE visual" width="210"><br/><img src="docs/examples/methods/07_RISE_fidelity_ablation.png" alt="RISE fidelity and ablation" width="210"><br/>*Saliency map & Deletion/Insertion fidelity* | —<br/>*(visual-only)* | —<br/>*(not applicable)* |
+| **8** | **DIME** | <img src="docs/examples/methods/08_DIME_visual.png" alt="DIME visual" width="210"> | <img src="docs/examples/methods/08_DIME_textual.png" alt="DIME textual" width="250"> | <img src="docs/examples/methods/08_DIME_multimodal.png" alt="DIME multimodal" width="250"><br/>*Unimodal (UC) vs. Interaction (MI)* |
 
 ### Comparative Evaluation Summary (64 Instances)
 
