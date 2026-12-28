@@ -111,13 +111,14 @@ Di seguito sono riportati alcuni esempi di risultati generati direttamente da `0
 | Campo | Contenuto |
 | --- | --- |
 | **Ground Truth** | **Caecal volvulus** |
+| **Bounding Box Ground Truth** | <img src="docs/examples/methods/00_gt_boxes.png" alt="Istanza 3: radiografia addominale con bounding box di Ground Truth in verde" width="240"> |
 | **Spiegazione (RadiologyMC)** | *"The large bowel is massively dilated, the caecal pole is displaced and the right iliac fossa (RIF) is devoid of bowel gas. These are typical appearances of caecal volvulus."* |
 | **Predizione MedGemma-4b-it** | **Small bowel obstruction** (`85,2%`), seguita da *Sigmoid volvulus* (`14,8%`) |
 
 <p align="center">
-  <img src="docs/examples/methods/00_original_GT.png" alt="Istanza 3: radiografia addominale originale con bounding box Ground Truth e probabilità di MedGemma" width="80%">
+  <img src="docs/examples/methods/00_pred_probs.png" alt="Distribuzione di probabilità predetta da MedGemma-4b-it sull'Istanza 3" width="65%">
   <br/>
-  <em>Immagine radiologica di input con bounding box di Ground Truth (in verde) e distribuzione di probabilità predetta da MedGemma-4b-it.</em>
+  <em>Distribuzione di probabilità predetta da MedGemma-4b-it sulle cinque opzioni di risposta.</em>
 </p>
 
 #### Output per singolo metodo (1–8: componente visuale, testuale e analisi multimodale)
@@ -126,14 +127,14 @@ I metodi sono presentati nell'ordine `1`–`8`, mostrando per ciascuno la spiega
 
 | # | Metodo | Visuale | Testuale | Multimodale |
 | :-: | --- | :---: | :---: | :---: |
-| **1** | **LIME** | ![LIME visivo](docs/examples/methods/01_LIME_visual.png) | ![LIME testuale](docs/examples/methods/01_LIME_textual.png) | ![LIME ablazione multimodale](docs/examples/methods/01_LIME_multimodal.png)<br/>*Estensione di ablazione visiva/testuale* |
-| **2** | **Anchors** | ![Anchors visivo](docs/examples/methods/02_Anchors_visual.png) | ![Anchors regola testuale](docs/examples/methods/02_Anchors_textual.png) | ![Anchors confidenza visiva vs testuale](docs/examples/methods/02_Anchors_multimodal.png)<br/>*Confronto confidenza ancore visiva vs. testuale* |
-| **3** | **MMCE** | ![MMCE visivo](docs/examples/methods/03_MMCE_visual.png) | ![MMCE testuale](docs/examples/methods/03_MMCE_textual.png) | ![MMCE multimodale](docs/examples/methods/03_MMCE_multimodal.png)<br/>*Confronto flip controfattuale visivo vs. testuale* |
-| **4** | **SHAP** | ![SHAP visivo](docs/examples/methods/04_SHAP_visual.png) | ![SHAP testuale](docs/examples/methods/04_SHAP_textual.png) | ![SHAP ablazione multimodale](docs/examples/methods/04_SHAP_multimodal.png)<br/>*Estensione di ablazione visiva/testuale* |
-| **5** | **MultiSHAP** | ![MultiSHAP visivo](docs/examples/methods/05_MultiSHAP_visual.png) | ![MultiSHAP testuale](docs/examples/methods/05_MultiSHAP_textual.png) | ![MultiSHAP multimodale](docs/examples/methods/05_MultiSHAP_multimodal.png)<br/>*Interazioni cross-modali patch–parola* |
-| **6** | **MM-SHAP** | ![MM-SHAP visivo](docs/examples/methods/06_MM-SHAP_visual.png) | ![MM-SHAP testuale](docs/examples/methods/06_MM-SHAP_textual.png) | ![MM-SHAP multimodale](docs/examples/methods/06_MM-SHAP_multimodal.png)<br/>*Quote delle modalità (V-SHAP / T-SHAP)* |
-| **7** | **RISE** | ![RISE visivo](docs/examples/methods/07_RISE_visual.png)<br/>![RISE fedeltà e ablazione](docs/examples/methods/07_RISE_fidelity_ablation.png)<br/>*Mappa di salienza e curve Deletion/Insertion* | —<br/>*(solo visuale)* | —<br/>*(non applicabile)* |
-| **8** | **DIME** | ![DIME visivo](docs/examples/methods/08_DIME_visual.png) | ![DIME testuale](docs/examples/methods/08_DIME_textual.png) | ![DIME multimodale](docs/examples/methods/08_DIME_multimodal.png)<br/>*Contributo unimodale (UC) vs. interazione (MI)* |
+| **1** | **LIME** | <img src="docs/examples/methods/01_LIME_visual.png" alt="LIME visivo" width="210"> | <img src="docs/examples/methods/01_LIME_textual.png" alt="LIME testuale" width="250"> | <img src="docs/examples/methods/01_LIME_multimodal.png" alt="LIME ablazione multimodale" width="250"><br/>*Estensione di ablazione visiva/testuale* |
+| **2** | **Anchors** | <img src="docs/examples/methods/02_Anchors_visual.png" alt="Anchors visivo" width="210"> | <img src="docs/examples/methods/02_Anchors_textual.png" alt="Anchors regola testuale" width="250"> | <img src="docs/examples/methods/02_Anchors_multimodal.png" alt="Anchors confidenza visiva vs testuale" width="250"><br/>*Confronto confidenza ancore visiva vs. testuale* |
+| **3** | **MMCE** | <img src="docs/examples/methods/03_MMCE_visual.png" alt="MMCE visivo" width="210"> | <img src="docs/examples/methods/03_MMCE_textual.png" alt="MMCE testuale" width="250"> | <img src="docs/examples/methods/03_MMCE_multimodal.png" alt="MMCE multimodale" width="250"><br/>*Confronto flip controfattuale visivo vs. testuale* |
+| **4** | **SHAP** | <img src="docs/examples/methods/04_SHAP_visual.png" alt="SHAP visivo" width="210"> | <img src="docs/examples/methods/04_SHAP_textual.png" alt="SHAP testuale" width="250"> | <img src="docs/examples/methods/04_SHAP_multimodal.png" alt="SHAP ablazione multimodale" width="250"><br/>*Estensione di ablazione visiva/testuale* |
+| **5** | **MultiSHAP** | <img src="docs/examples/methods/05_MultiSHAP_visual.png" alt="MultiSHAP visivo" width="210"> | <img src="docs/examples/methods/05_MultiSHAP_textual.png" alt="MultiSHAP testuale" width="250"> | <img src="docs/examples/methods/05_MultiSHAP_multimodal.png" alt="MultiSHAP multimodale" width="250"><br/>*Interazioni cross-modali patch–parola* |
+| **6** | **MM-SHAP** | <img src="docs/examples/methods/06_MM-SHAP_visual.png" alt="MM-SHAP visivo" width="210"> | <img src="docs/examples/methods/06_MM-SHAP_textual.png" alt="MM-SHAP testuale" width="250"> | <img src="docs/examples/methods/06_MM-SHAP_multimodal.png" alt="MM-SHAP multimodale" width="250"><br/>*Quote delle modalità (V-SHAP / T-SHAP)* |
+| **7** | **RISE** | <img src="docs/examples/methods/07_RISE_visual.png" alt="RISE visivo" width="210"><br/><img src="docs/examples/methods/07_RISE_fidelity_ablation.png" alt="RISE fedeltà e ablazione" width="210"><br/>*Mappa di salienza e curve Deletion/Insertion* | —<br/>*(solo visuale)* | —<br/>*(non applicabile)* |
+| **8** | **DIME** | <img src="docs/examples/methods/08_DIME_visual.png" alt="DIME visivo" width="210"> | <img src="docs/examples/methods/08_DIME_textual.png" alt="DIME testuale" width="250"> | <img src="docs/examples/methods/08_DIME_multimodal.png" alt="DIME multimodale" width="250"><br/>*Contributo unimodale (UC) vs. interazione (MI)* |
 
 ### Riepilogo della valutazione comparativa (64 istanze)
 
